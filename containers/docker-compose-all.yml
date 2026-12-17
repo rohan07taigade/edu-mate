@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:18
+    container_name: postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edumate_user
+      POSTGRES_PASSWORD: edumate_pass
+      POSTGRES_DB: edumate
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333" # REST + WebUI
+      - "6334:6334" #gRPC
+    volumes:
+      - ./qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:latest
+    container_name: valkey
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./valkey_data:/data
