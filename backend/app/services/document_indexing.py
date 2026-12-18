@@ -11,6 +11,7 @@ from pathlib import Path
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
 from langchain_openai import OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 
 load_dotenv()
 
@@ -83,18 +84,18 @@ def chunk(doc_path, collection_name: str):
     chunks = text_splitter.split_documents(documents=docs)
 
 
-    # # Vector Embeddings
-    # embedding_model = OllamaEmbeddings(
-    #     model='nomic-embed-text',
-    #     # model='qwen3-embedding:0.6b',
-        # base_url='http://localhost:11434'
-    # )
-
-    embedding_model = OpenAIEmbeddings(
-        model='Qwen3-Embedding-0.6B-GGUF:Q8_0',
-        base_url='http://localhost:8081/v1',
-        openai_api_key='sk-local',
+    # Vector Embeddings
+    embedding_model = OllamaEmbeddings(
+        model='nomic-embed-text',
+        # model='qwen3-embedding:0.6b',
+        base_url='http://localhost:11435'
     )
+
+    # embedding_model = OpenAIEmbeddings(
+    #     model='Qwen3-Embedding-0.6B-GGUF:Q8_0',
+    #     base_url='http://localhost:8081/v1',
+    #     openai_api_key='sk-local',
+    # )
 
     # embedding_model = OpenAIEmbeddings(
     #     model='gemini-embedding-2',
