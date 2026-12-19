@@ -1,7 +1,7 @@
 import os
 import uuid
 
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, File, Query, UploadFile, HTTPException
 
 from app.schemas.question_generation.request import GenerationRequest
 from app.services.question_generator import generate_assessment
@@ -17,28 +17,46 @@ router = APIRouter()
 @router.post('/chunking')
 def chunking(
         doc_path: str | None = Query(None, description="(Legacy) Path to local PDF or folder"),
-        file: UploadFile | None = File(None, description="Upload a PDF to be chunked/indexed"),
+        files: list[UploadFile] = File(default=[], description="Upload one or more PDFs to be chunked/indexed"),
 ):
-    collection_name = f"edu_mate_{uuid.uuid4().hex}"
+    collection_name = f"edu_mate_{uuid.uuid4().hex}" # Every indexing request receives a unique collection name
 
-    if file is not None:
-        filename = (file.filename or "upload.pdf").replace("\\", "_").replace("/", "_")
-        if not filename.lower().endswith(".pdf"):
-            filename = f"{filename}.pdf"
-        save_path = os.path.join(UPLOADS_DIR, f"{uuid.uuid4().hex}_{filename}")
+    if files:
+        save_paths = []
 
-        with open(save_path, "wb") as f:
-            f.write(file.file.read())
+        for file in files:
+            if not file.filename:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Filename is required."
+                )
+            filename = (file.filename or "upload.pdf").replace("\\", "_").replace("/", "_")
+            if not filename.lower().endswith(".pdf"):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Only PDF files are allowed."
+                )
+        for file in files:
+            filename = (file.filename or "upload.pdf").replace("\\", "_").replace("/", "_")
+            save_path = os.path.join(UPLOADS_DIR, f"{uuid.uuid4().hex}_{filename}") # A unique identifier is added to the filename to prevent filename collisions.
 
-        job = queue.enqueue(chunk, [save_path], collection_name, job_timeout = 600)
+            with open(save_path, "wb") as f:
+                f.write(file.file.read())
+            
+            save_paths.append(save_path)
+
+        job = queue.enqueue(chunk, save_paths, collection_name, job_timeout = 600)
         return {"status": "queued", "job_id": job.id, "collection_name": collection_name}
 
     if doc_path:
         job = queue.enqueue(chunk, doc_path, collection_name)
         return {"status": "queued", "job_id": job.id, "collection_name": collection_name}
 
-    return {"status": "failed", "error": "Provide either 'file' (upload) or 'doc_path' (legacy)."}
-
+    # return {"status": "failed", "error": "Provide either 'files' (upload) or 'doc_path' (legacy)."}
+    raise HTTPException(
+        status_code=400,
+        detail="Provide either 'files' (upload) or 'doc_path' (legacy)."
+    )
 
 @router.get('/chunking/status')
 def chunking_status(job_id : str):

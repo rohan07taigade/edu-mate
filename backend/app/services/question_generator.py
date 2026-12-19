@@ -153,7 +153,7 @@ def generate_structured_response(
     response_schema: type[BaseModel],
 ):
     response = open_ai_client.chat.completions.parse(
-        model="gemini-2.5-flash-lite",
+        model="gemini-3.5-flash-lite",
         # model='gemma-4-E4B-it-qat-UD-Q4_K_XL',
         response_format=response_schema,
         messages=[

@@ -95,7 +95,7 @@ function Sidebar({ activeNav, setActiveNav, onReset, onOpenGuide }) {
 
 // ─── Page: Dashboard ──────────────────────────────────────────────────────────
 function DashboardPage({
-  appState, collectionName, uploadedFile, chapterName, setChapterName,
+  appState, collectionName, handleFilesChange, chapterName, setChapterName,
   bloomsLevels, totalQuestions, adjustLevel,
   mcqCount, subjectiveCount, bloomTotal, countsMatch, adjustQuestionCount,
   isProcessingFile, handleFileUpload, handleGenerate,
@@ -137,7 +137,10 @@ function DashboardPage({
               <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
                 Step 1 · Upload Material
               </label>
-              <FileUpload onFileUpload={handleFileUpload} externalFile={uploadedFile} />
+              <FileUpload
+                onFileUpload={handleFileUpload}
+                onFilesChange={handleFilesChange}
+              />
               {isProcessingFile && (
                 <p className="text-xs text-violet-400 mt-2 animate-pulse flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin" /> Analyzing document structure…
@@ -671,7 +674,7 @@ function Dashboard() {
   const { theme, toggleTheme } = useTheme();
   const [appState, setAppState] = useState('SETUP');
   const [collectionName, setCollectionName] = useState(null);
-  const [uploadedFile, setUploadedFile] = useState(null);
+  // const [uploadedFile, setUploadedFile] = useState(null);
   const [chapterName, setChapterName] = useState('');
   const [bloomsLevels, setBloomsLevels] = useState(DEFAULT_BLOOMS);
   const [mcqCount, setMcqCount] = useState(10);
@@ -700,30 +703,65 @@ function Dashboard() {
     }
   };
 
-  const handleFileUpload = async (file) => {
-    try {
-      setIsProcessingFile(true);
-      setUploadedFile(file);
-      const response = await uploadFile(file);
-      if (response.status === 'queued') {
-        setCollectionName(response.collection_name);
-        pollChunking(response.job_id);
-      } else throw new Error('Upload failed to queue.');
-    } catch (err) {
-      setError(err.message || 'Failed to upload file.');
-      setUploadedFile(null);
-      setIsProcessingFile(false);
-    }
+  const handleFilesChange = () => {
+    setCollectionName(null);
+    setError(null);
   };
 
-  const pollChunking = (jobId) => {
-    const iv = setInterval(async () => {
-      try {
-        const s = await pollChunkingStatus(jobId);
-        if (s.status === 'chunked') { clearInterval(iv); setIsProcessingFile(false); }
-        else if (s.status === 'failed') { clearInterval(iv); setError(`Processing failed: ${s.error}`); setIsProcessingFile(false); }
-      } catch { clearInterval(iv); setError('Network error while polling status.'); setIsProcessingFile(false); }
-    }, 2000);
+  const pollChunking = async (jobId) => {
+    const maxAttempts = 300;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const response = await pollChunkingStatus(jobId);
+
+      if (response.status === 'chunked') {
+        if (!response.result?.stored || response.result.chunks === 0) {
+          throw new Error('No document chunks were stored.');
+        }
+
+        return response.result;
+      }
+
+      if (response.status === 'failed') {
+        throw new Error(response.error || 'PDF indexing failed.');
+      }
+
+      if (!response.status) {
+        throw new Error('Indexing job not found.');
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+
+    throw new Error('PDF indexing timed out.');
+  };
+
+  const handleFileUpload = async (files) => {
+    setIsProcessingFile(true);
+    setCollectionName(null);
+    setError(null);
+
+    try {
+      const response = await uploadFile(files);
+
+      if (response.status !== 'queued') {
+        throw new Error('Upload failed to queue.');
+      }
+
+      await pollChunking(response.job_id);
+
+      setCollectionName(response.collection_name);
+    } catch (err) {
+      setError(
+        err.response?.data?.detail ||
+        err.message ||
+        'Failed to upload PDFs.'
+      );
+
+      throw err;
+    } finally {
+      setIsProcessingFile(false);
+    }
   };
 
   const handleGenerate = async (e) => {
@@ -843,7 +881,7 @@ function Dashboard() {
   const resetApp = () => {
     setAppState('SETUP');
     setCollectionName(null);
-    setUploadedFile(null);
+    setCollectionName(null);
     setChapterName('');
     setBloomsLevels(DEFAULT_BLOOMS);
     setAssessmentData(null);
@@ -895,7 +933,7 @@ function Dashboard() {
                 key="dashboard-page"
                 appState={appState}
                 collectionName={collectionName}
-                uploadedFile={uploadedFile}
+                handleFilesChange={handleFilesChange}
                 chapterName={chapterName}
                 setChapterName={setChapterName}
                 bloomsLevels={bloomsLevels}
