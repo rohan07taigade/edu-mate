@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { BookOpen, Mail, Lock, Eye, EyeOff, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { motion as Motion, useReducedMotion } from 'framer-motion';
+import { Mail, Lock, Eye, EyeOff, Sparkles, Loader2, AlertCircle, BookOpen, FileText } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useAuth } from '../hooks/useAuth';
+import './Login.css';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -13,6 +14,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,73 +57,85 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout>
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
+    <AuthLayout className="login-auth-layout">
+      <Motion.div
+        initial={reducedMotion ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="w-full max-w-md"
+        transition={{ duration: reducedMotion ? 0 : 0.38, ease: 'easeOut' }}
+        className="login-auth-content"
       >
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-900/50">
-            <BookOpen className="w-5 h-5 text-white" />
+        <section className="login-story" aria-label="EduMate assessment workflow">
+          <span className="login-story-kicker"><Sparkles size={13} /> A WORKSPACE FOR EDUCATORS</span>
+          <h2>Make room for more meaningful assessment.</h2>
+          <p>Continue building questions around your learning materials, course focus, and Bloom’s taxonomy levels.</p>
+          <div className="login-story-document" aria-hidden="true">
+            <div className="story-document-top"><span className="story-file-icon"><FileText size={17} /></span><span><b>Teaching material</b><small>Source for your assessment</small></span><BookOpen size={16} /></div>
+            <div className="story-document-lines"><i /><i /><i /><i /><i /></div>
+            <div className="story-document-tags"><span>Remember</span><span>Understand</span><span>Apply</span></div>
           </div>
-          <span className="text-white font-bold text-xl tracking-tight">EduMate</span>
-        </div>
+          <div className="login-story-caption"><span className="story-caption-rule" /> Thoughtful preparation, in one workflow</div>
+        </section>
 
-        {/* Card */}
-        <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8">
-          <h1 className="text-2xl font-bold text-white mb-1">Welcome back</h1>
-          <p className="text-sm text-white/40 mb-7">Sign in to your account to continue.</p>
+        <section className="login-card" aria-labelledby="login-title">
+          <div className="login-card-heading">
+            <span className="login-card-eyebrow">WELCOME BACK</span>
+            <h1 id="login-title">Sign in to EduMate</h1>
+            <p>Pick up where you left off with your assessment workspace.</p>
+          </div>
 
           {/* Error banner */}
           {error && (
-            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 mb-5">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
-              <p className="text-sm text-red-400">{error}</p>
+            <div className="login-error" role="alert" aria-live="polite">
+              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+              <p>{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="login-form">
             {/* Email */}
-            <div>
-              <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest mb-2">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+            <div className="login-field">
+              <label htmlFor="login-email">Email address</label>
+              <div className="login-input-wrap">
+                <Mail className="login-input-icon" aria-hidden="true" />
                 <input
+                  id="login-email"
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="professor@university.edu"
+                  autoComplete="email"
                   required
-                  className="glass-input pl-10"
+                  className="login-input"
                 />
               </div>
             </div>
 
             {/* Password */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest">Password</label>
-                <Link to="/forgot-password" className="text-xs text-violet-400 hover:text-violet-300 transition-colors">
-                  Forgot Password?
+            <div className="login-field">
+              <div className="login-password-heading">
+                <label htmlFor="login-password">Password</label>
+                <Link to="/forgot-password" className="login-forgot-link">
+                  Forgot password?
                 </Link>
               </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+              <div className="login-input-wrap">
+                <Lock className="login-input-icon" aria-hidden="true" />
                 <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
                   required
-                  className="glass-input pl-10 pr-10"
+                  className="login-input login-input-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors"
+                  className="login-password-toggle"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -132,27 +146,21 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 mt-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600
-                         hover:from-violet-500 hover:to-indigo-500
-                         text-white font-semibold text-sm
-                         flex items-center justify-center gap-2
-                         shadow-xl shadow-violet-900/40
-                         transition-all duration-200
-                         disabled:opacity-60 disabled:cursor-not-allowed"
+              className="login-submit"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {loading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
 
-          <p className="text-center text-sm text-white/30 mt-6">
-            Don't have an account?{' '}
-            <Link to="/signup" className="text-violet-400 hover:text-violet-300 font-semibold transition-colors">
-              Create one
+          <p className="login-create-account">
+            New to EduMate?{' '}
+            <Link to="/signup" className="login-create-link">
+              Create an account
             </Link>
           </p>
-        </div>
-      </motion.div>
+        </section>
+      </Motion.div>
     </AuthLayout>
   );
 }
