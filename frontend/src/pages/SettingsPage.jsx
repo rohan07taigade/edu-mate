@@ -1,10 +1,10 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Settings } from 'lucide-react';
 
 export default function SettingsPage() {
   return (
-    <motion.div
+    <Motion.div
       key="settings"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -19,6 +19,6 @@ export default function SettingsPage() {
         <Settings className="w-12 h-12 text-white/10 mb-4" />
         <p className="text-white/30 text-sm">Settings panel coming soon.</p>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 }

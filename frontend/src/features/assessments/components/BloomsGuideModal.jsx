@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 
 const LEVELS = [
   {
@@ -64,7 +64,7 @@ export default function BloomsGuideModal({ onClose }) {
   return (
     <AnimatePresence>
       {/* Backdrop */}
-      <motion.div
+      <Motion.div
         key="blooms-modal-backdrop"
         className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
         initial={{ opacity: 0 }}
@@ -73,7 +73,7 @@ export default function BloomsGuideModal({ onClose }) {
         onClick={onClose}
       >
         {/* Modal card — stop propagation so clicking inside doesn't close */}
-        <motion.div
+        <Motion.div
           className="relative w-full max-w-2xl backdrop-blur-2xl bg-white/[0.07] border border-white/20 rounded-3xl p-8 shadow-2xl"
           initial={{ opacity: 0, scale: 0.92, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -121,8 +121,8 @@ export default function BloomsGuideModal({ onClose }) {
           <p className="text-xs text-white/20 text-center mt-6">
             Levels progress from lower-order (Remember) to higher-order (Create) thinking skills.
           </p>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
     </AnimatePresence>
   );
 }

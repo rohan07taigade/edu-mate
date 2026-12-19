@@ -1,5 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 
+// Context is exported alongside its provider for the existing useTheme hook.
+// eslint-disable-next-line react-refresh/only-export-components
 export const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {

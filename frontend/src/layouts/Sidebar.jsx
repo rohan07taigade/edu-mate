@@ -3,18 +3,21 @@ import {
   BookOpen, LayoutDashboard, History, Settings, Info, ChevronRight, Lightbulb, LogOut,
 } from 'lucide-react';
 import { useAuth } from '../features/auth/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
-export default function Sidebar({ activeNav, setActiveNav, onReset, onOpenGuide }) {
+export default function Sidebar({ activeNav, onReset, onOpenGuide }) {
   const { logout } = useAuth();
+  const navigate = useNavigate();
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'history', label: 'History', icon: History },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'about', label: 'About', icon: Info },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/' },
+    { id: 'history', label: 'History', icon: History, path: '/history' },
+    { id: 'bank', label: 'Question Bank', icon: LayoutDashboard, path: '/bank' },
+    { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
+    { id: 'about', label: 'About', icon: Info, path: '/about' },
   ];
 
   return (
-    <aside className="glass fixed left-0 top-0 h-screen w-[250px] flex flex-col z-40 rounded-none" style={{ borderRight: '1px solid var(--border-glass)', borderLeft: 'none', borderTop: 'none', borderBottom: 'none' }}>
+    <aside className="app-sidebar glass fixed left-0 top-0 h-screen w-[250px] flex flex-col z-40 rounded-none" style={{ borderRight: '1px solid var(--border-glass)', borderLeft: 'none', borderTop: 'none', borderBottom: 'none' }}>
       {/* Logo */}
       <div
         className="flex items-center gap-3 px-5 py-6 cursor-pointer select-none"
@@ -28,13 +31,16 @@ export default function Sidebar({ activeNav, setActiveNav, onReset, onOpenGuide 
 
       {/* Nav links */}
       <nav className="px-3 space-y-1 mt-2 flex-1">
-        {navItems.map(({ id, label, icon: Icon }) => (
+        {navItems.map(({ id, label, icon, path }) => (
           <button
             key={id}
-            onClick={() => setActiveNav(id)}
+            title={label}
+            aria-label={label}
+            aria-current={activeNav === id ? 'page' : undefined}
+            onClick={() => navigate(path)}
             className={`nav-link w-full ${activeNav === id ? 'active' : ''}`}
           >
-            <Icon className="w-4 h-4 flex-shrink-0" />
+            {React.createElement(icon, { className: 'w-4 h-4 flex-shrink-0' })}
             <span>{label}</span>
             {activeNav === id && (
               <ChevronRight className="w-3.5 h-3.5 ml-auto" style={{ color: 'var(--text-muted)' }} />
@@ -55,7 +61,7 @@ export default function Sidebar({ activeNav, setActiveNav, onReset, onOpenGuide 
       {/* Logout — pinned to bottom */}
       <div className="px-3 pb-5 pt-2">
         <button
-          onClick={logout}
+          onClick={() => { logout(); navigate('/', { replace: true }); }}
           className="nav-link w-full text-red-400/60 hover:text-red-400 hover:bg-red-500/10"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" />

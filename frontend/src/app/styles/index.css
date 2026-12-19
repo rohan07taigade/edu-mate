@@ -294,3 +294,36 @@ html.light .shadow-violet-900\/40 { box-shadow: 0 16px 40px rgba(87, 57, 168, 0.
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 1023px) {
+  .app-sidebar { width: 76px !important; }
+  .app-sidebar > div:first-child { justify-content: center; padding: 16px 8px; }
+  .app-sidebar > div:first-child > span, .app-sidebar nav button > span { display: none; }
+  .app-sidebar nav { padding-right: 8px; padding-left: 8px; }
+  .app-sidebar nav button { justify-content: center; padding: 12px 8px; }
+  .app-sidebar nav button > svg:last-child { display: none; }
+  .app-shell-main { margin-left: 76px !important; }
+}
+
+@media (max-width: 640px) {
+  .app-shell { display: block; }
+  .app-sidebar { position: sticky !important; top: 0; width: 100% !important; height: auto !important; min-height: 58px; flex-direction: row !important; align-items: center; border-right: 0 !important; border-bottom: 1px solid var(--border-glass) !important; }
+  .app-sidebar > div:first-child { display: none; }
+  .app-sidebar nav { display: flex; flex: 1; gap: 4px; margin: 0; overflow-x: auto; white-space: nowrap; }
+  .app-sidebar nav button { min-width: 72px; min-height: 54px; flex-direction: column; gap: 3px; padding: 5px 7px; font-size: 0.68rem; }
+  .app-sidebar nav button > span { display: block; }
+  .app-sidebar nav button > svg { width: 18px; height: 18px; }
+  .app-sidebar > div:last-child { padding: 4px; }
+  .app-sidebar > div:last-child button { width: 48px; min-height: 48px; justify-content: center; padding: 8px; }
+  .app-sidebar > div:last-child button > span { display: none; }
+  .app-shell-main { min-height: calc(100svh - 58px) !important; margin-left: 0 !important; }
+  .app-shell-main > div.relative.z-10 { padding: 72px 16px 24px; }
+}
+
+.history-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.history-table-scroll table { white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .glass.p-12 { padding: 1.5rem; }
+  .app-shell-main h1 { font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.2; overflow-wrap: anywhere; }
+}

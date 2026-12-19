@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion as Motion, useReducedMotion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, Sparkles, Loader2, AlertCircle, BookOpen, FileText } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
@@ -14,6 +14,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const reducedMotion = useReducedMotion();
 
   const handleSubmit = async (e) => {
@@ -48,7 +49,8 @@ export default function Login() {
 
       // Store JWT token + real name in auth context
       login({ email, name: meData.name || email.split('@')[0], token: data.access_token });
-      navigate('/');
+      const destination = location.state?.from;
+      navigate(destination ? `${destination.pathname}${destination.search || ''}${destination.hash || ''}` : '/', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

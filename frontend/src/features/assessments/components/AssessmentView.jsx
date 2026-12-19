@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Check, FileText, Key, ChevronDown, ChevronUp, Brain, Download } from 'lucide-react';
 import clsx from 'clsx';
 import { downloadQuestionDocx, downloadAnswerKeyDocx } from '../lib/exportDocx';
@@ -148,9 +148,9 @@ const AssessmentView = ({ assessmentData }) => {
             </div>
 
             {/* ── Questions list ── */}
-            <motion.div layout className="space-y-5">
+            <Motion.div layout className="space-y-5">
                 {activeQuestionType === 'mcq' && mcqs.map((mcq, index) => (
-                    <motion.div
+                    <Motion.div
                         key={index}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -239,7 +239,7 @@ const AssessmentView = ({ assessmentData }) => {
                                         : <><ChevronDown className="w-4 h-4 mr-1" /> Show Explanation</>
                                     }
                                 </button>
-                                <motion.div
+                                <Motion.div
                                     initial={false}
                                     animate={{ height: expandedExplanations[`mcq-${index}`] ? 'auto' : 0, opacity: expandedExplanations[`mcq-${index}`] ? 1 : 0 }}
                                     transition={{ duration: 0.3 }}
@@ -249,10 +249,10 @@ const AssessmentView = ({ assessmentData }) => {
                                         <span className="font-semibold text-violet-300">Explanation: </span>
                                         {mcq.explaination}
                                     </div>
-                                </motion.div>
+                                </Motion.div>
                             </div>
                         )}
-                    </motion.div>
+                    </Motion.div>
                 ))}
                 {activeQuestionType === 'subjective' && subjectiveQuestions.map((item, index) => {
                     const explanationKey = `subjective-${index}`;
@@ -260,7 +260,7 @@ const AssessmentView = ({ assessmentData }) => {
                     const badge = BLOOMS_BADGE_STYLES[bloomKey];
 
                     return (
-                        <motion.div
+                        <Motion.div
                             key={`subjective-${index}`}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -326,10 +326,10 @@ const AssessmentView = ({ assessmentData }) => {
                                     )}
                                 </div>
                             )}
-                        </motion.div>
+                        </Motion.div>
                     );
                 })}
-            </motion.div>
+            </Motion.div>
         </div>
     );
 };

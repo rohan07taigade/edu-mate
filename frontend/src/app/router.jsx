@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Login from '../features/auth/pages/Login';
-import Signup from '../features/auth/pages/Signup';
-import ForgotPassword from '../features/auth/pages/ForgotPassword';
 import PrivateRoute from '../features/auth/routes/PrivateRoute';
-import AppShell from '../layouts/AppShell';
-import LandingPage from '../pages/LandingPage';
 import { useAuth } from '../features/auth/hooks/useAuth';
+
+const Login = lazy(() => import('../features/auth/pages/Login'));
+const Signup = lazy(() => import('../features/auth/pages/Signup'));
+const ForgotPassword = lazy(() => import('../features/auth/pages/ForgotPassword'));
+const AppShell = lazy(() => import('../layouts/AppShell'));
+const LandingPage = lazy(() => import('../pages/LandingPage'));
 
 function HomeRoute() {
   const { isAuthenticated } = useAuth();
@@ -15,6 +16,7 @@ function HomeRoute() {
 
 export default function AppRouter() {
   return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--bg-base)]" aria-busy="true" />}>
     <Routes>
       {/* Public routes */}
       <Route path="/" element={<HomeRoute />} />
@@ -24,11 +26,16 @@ export default function AppRouter() {
 
       {/* Protected routes */}
       <Route element={<PrivateRoute />}>
-        <Route path="/*" element={<AppShell />} />
+        <Route path="/" element={<AppShell />} />
+        <Route path="/history" element={<AppShell />} />
+        <Route path="/bank" element={<AppShell />} />
+        <Route path="/settings" element={<AppShell />} />
+        <Route path="/about" element={<AppShell />} />
       </Route>
 
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
+    </Suspense>
   );
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import {
   Loader2, Sparkles, AlertTriangle, ArrowLeft, Plus, Minus, RefreshCw,
 } from 'lucide-react';
@@ -22,7 +22,7 @@ export default function DashboardPage({
 
       {/* SETUP */}
       {appState === 'SETUP' && (
-        <motion.div
+        <Motion.div
           key="setup"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -243,12 +243,12 @@ export default function DashboardPage({
                     : 'Generate AI Assessment'}
             </button>
           </div>
-        </motion.div>
+        </Motion.div>
       )}
 
       {/* GENERATING */}
       {appState === 'GENERATING' && (
-        <motion.div
+        <Motion.div
           key="generating"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -264,12 +264,12 @@ export default function DashboardPage({
           </div>
           <h3 className="text-2xl font-bold text-white mb-2">Generating Assessment</h3>
           <p className="text-white/40 animate-pulse">{loadingMessage}</p>
-        </motion.div>
+        </Motion.div>
       )}
 
       {/* RESULTS */}
       {appState === 'RESULTS' && assessmentData && (
-        <motion.div
+        <Motion.div
           key="results"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -296,12 +296,12 @@ export default function DashboardPage({
             </button>
           </div>
           <AssessmentView assessmentData={assessmentData} />
-        </motion.div>
+        </Motion.div>
       )}
 
       {/* ERROR */}
       {appState === 'ERROR' && (
-        <motion.div
+        <Motion.div
           key="error"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -317,7 +317,7 @@ export default function DashboardPage({
               Try Again
             </button>
           </div>
-        </motion.div>
+        </Motion.div>
       )}
 
     </AnimatePresence>

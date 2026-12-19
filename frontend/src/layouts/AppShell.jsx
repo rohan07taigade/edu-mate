@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../app/theme/useTheme';
@@ -15,8 +16,10 @@ import Sidebar from './Sidebar';
 export default function AppShell() {
   const { theme, toggleTheme } = useTheme();
   const { getToken } = useAuth();
-  const [activeNav, setActiveNav] = useState('dashboard');
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeNav = ({ '/': 'dashboard', '/history': 'history', '/bank': 'bank', '/settings': 'settings', '/about': 'about' })[location.pathname] || 'dashboard';
 
   const {
     appState,
@@ -44,22 +47,21 @@ export default function AppShell() {
 
   const resetApp = () => {
     resetAssessment();
-    setActiveNav('dashboard');
+    navigate('/');
   };
 
   return (
-    <div className="min-h-screen w-full bg-[var(--bg-base)] text-[var(--text-primary)] font-sans flex">
+    <div className="app-shell min-h-screen w-full bg-[var(--bg-base)] text-[var(--text-primary)] font-sans flex">
 
       {/* ── Sidebar ── */}
       <Sidebar
         activeNav={activeNav}
-        setActiveNav={setActiveNav}
         onReset={resetApp}
         onOpenGuide={() => setIsGuideOpen(true)}
       />
 
       {/* ── Main content ── */}
-      <main className="ml-[250px] flex-1 min-h-screen overflow-y-auto">
+      <main className="app-shell-main ml-[250px] flex-1 min-h-screen overflow-y-auto">
 
         {/* Ambient glow blobs */}
         <div className="fixed top-0 left-[250px] right-0 h-screen pointer-events-none overflow-hidden -z-0">

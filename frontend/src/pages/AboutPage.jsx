@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import {
   Rocket, Cpu, User, Zap, Database, Brain, Globe, Code2,
   GraduationCap, Star, ArrowRight,
@@ -59,7 +59,7 @@ const SKILLS = [
 
 export default function AboutPage() {
   return (
-    <motion.div
+    <Motion.div
       key="about"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -81,7 +81,7 @@ export default function AboutPage() {
       </div>
 
       {/* ── Mission ── */}
-      <motion.div {...fadeUp(0.05)} className="glass p-7 mb-5">
+      <Motion.div {...fadeUp(0.05)} className="glass p-7 mb-5">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center shadow-lg">
             <Rocket className="w-5 h-5 text-white" />
@@ -104,10 +104,10 @@ export default function AboutPage() {
           <ArrowRight className="w-3.5 h-3.5" />
           <span>Upload a PDF → Set cognitive levels → Generate in seconds</span>
         </div>
-      </motion.div>
+      </Motion.div>
 
       {/* ── Architecture ── */}
-      <motion.div {...fadeUp(0.1)} className="glass p-7 mb-5">
+      <Motion.div {...fadeUp(0.1)} className="glass p-7 mb-5">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg">
             <Cpu className="w-5 h-5 text-white" />
@@ -122,10 +122,10 @@ export default function AboutPage() {
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {TECH_STACK.map(({ icon: Icon, label, value, desc, color, bg, border }) => (
+          {TECH_STACK.map(({ icon, label, value, desc, color, bg, border }) => (
             <div key={label} className={`flex items-start gap-3 p-4 rounded-2xl border ${bg} ${border}`}>
               <div className={`flex-shrink-0 w-8 h-8 rounded-lg ${bg} border ${border} flex items-center justify-center`}>
-                <Icon className={`w-4 h-4 ${color}`} />
+                {React.createElement(icon, { className: `w-4 h-4 ${color}` })}
               </div>
               <div>
                 <p className="text-xs text-white/30 uppercase tracking-widest font-semibold">{label}</p>
@@ -144,10 +144,10 @@ export default function AboutPage() {
               : <span key={i} className="text-xs font-semibold text-white/60 bg-white/[0.05] border border-white/10 px-2.5 py-1 rounded-lg">{step}</span>
           ))}
         </div>
-      </motion.div>
+      </Motion.div>
 
       {/* ── Builder ── */}
-      <motion.div {...fadeUp(0.15)} className="glass p-7">
+      <Motion.div {...fadeUp(0.15)} className="glass p-7">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
             <User className="w-5 h-5 text-white" />
@@ -178,9 +178,9 @@ export default function AboutPage() {
 
             {/* Skills */}
             <div className="flex flex-wrap gap-2">
-              {SKILLS.map(({ label, icon: Icon }) => (
+              {SKILLS.map(({ label, icon }) => (
                 <div key={label} className="flex items-center gap-1.5 text-xs font-semibold text-white/60 bg-white/[0.05] border border-white/10 px-3 py-1.5 rounded-lg">
-                  <Icon className="w-3 h-3 text-violet-400" />
+                  {React.createElement(icon, { className: 'w-3 h-3 text-violet-400' })}
                   {label}
                 </div>
               ))}
@@ -199,7 +199,7 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </Motion.div>
+    </Motion.div>
   );
 }

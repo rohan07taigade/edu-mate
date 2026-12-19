@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Mail, ArrowLeft, Loader2, CheckCircle, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 
@@ -99,7 +99,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout>
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
@@ -215,7 +215,7 @@ export default function ForgotPassword() {
               </form>
             )
           ) : (
-            <motion.div
+            <Motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="flex flex-col items-center text-center py-4"
@@ -228,7 +228,7 @@ export default function ForgotPassword() {
                 Your password for <span className="text-white/70 font-medium">{email}</span> has been reset.
                 You can now sign in with your new credentials.
               </p>
-            </motion.div>
+            </Motion.div>
           )}
 
           <div className="mt-6 flex justify-center">
@@ -240,7 +240,7 @@ export default function ForgotPassword() {
             </Link>
           </div>
         </div>
-      </motion.div>
+      </Motion.div>
     </AuthLayout>
   );
 }

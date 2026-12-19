@@ -1,10 +1,11 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import {
   Loader2, AlertTriangle, History, FileText, Calendar, Hash, Eye, Download, X,
 } from 'lucide-react';
 import { fetchAssessmentHistory, fetchAssessmentDetail } from '../api/historyApi';
 import AssessmentView from '../../assessments/components/AssessmentView';
+import { downloadQuestionDocx } from '../../assessments/lib/exportDocx';
 
 export default function HistoryPage({ token }) {
   const [history, setHistory] = React.useState([]);
@@ -49,7 +50,6 @@ export default function HistoryPage({ token }) {
     try {
       const detail = await fetchAssessmentDetail(token, id);
       if (detail?.content) {
-        const { downloadQuestionDocx } = await import('../../assessments/lib/exportDocx');
         await downloadQuestionDocx(
           detail.content.mcqs || [],
           detail.content.subjective_questions || []
@@ -70,7 +70,7 @@ export default function HistoryPage({ token }) {
 
   return (
     <>
-      <motion.div
+      <Motion.div
         key="history"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -109,7 +109,8 @@ export default function HistoryPage({ token }) {
         {/* Table */}
         {!loading && !error && history.length > 0 && (
           <div className="glass overflow-hidden">
-            <table className="w-full text-sm">
+            <div className="history-table-scroll">
+            <table className="w-full text-sm min-w-[680px]">
               <thead>
                 <tr className="border-b border-white/[0.08]">
                   <th className="text-left px-6 py-4 text-xs font-semibold text-white/30 uppercase tracking-widest">
@@ -164,21 +165,22 @@ export default function HistoryPage({ token }) {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
-      </motion.div>
+      </Motion.div>
 
       {/* ─── View Modal (slide-over) ────────────────────────────────────────────── */}
       <AnimatePresence>
         {(modalLoading || modalData) && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end"
             onClick={(e) => { if (e.target === e.currentTarget) { setModalData(null); } }}
           >
-            <motion.div
+            <Motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -211,8 +213,8 @@ export default function HistoryPage({ token }) {
                   <AssessmentView assessmentData={modalData.content} />
                 )}
               </div>
-            </motion.div>
-          </motion.div>
+            </Motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </>
