@@ -8,12 +8,18 @@ function authHeaders(token) {
 }
 
 // ─── File upload & chunking ────────────────────────────────────────────────────
-export const uploadFile = async (file) => {
+export const uploadFile = async (files) => {
     const formData = new FormData();
-    formData.append('file', file);
-    const response = await axios.post(`${API_BASE_URL}/chunking`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    });
+
+    for (const file of files) {
+        formData.append('files', file);
+    }
+
+    const response = await axios.post(
+        `${API_BASE_URL}/chunking`,
+        formData
+    );
+
     return response.data;
 };
 
