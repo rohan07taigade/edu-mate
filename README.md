@@ -48,6 +48,7 @@ edu_mate/
 ├── backend/
 │   ├── main.py                              # Uvicorn entrypoint (port 8000)
 │   ├── pyproject.toml                       # Python 3.12+ dependencies (managed with uv)
+│   ├── uv.lock   
 │   └── app/
 │       ├── main.py                          # FastAPI app, DB table init, static frontend mount
 │       ├── api/v1/endpoints/
