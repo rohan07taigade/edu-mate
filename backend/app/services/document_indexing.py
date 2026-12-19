@@ -7,11 +7,10 @@ import argparse
 from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
 from langchain_community.document_loaders import PyPDFLoader
-from pathlib import Path
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
-from langchain_openai import OpenAIEmbeddings
 from langchain_ollama import OllamaEmbeddings
+from collections import Counter
 
 load_dotenv()
 
@@ -57,7 +56,7 @@ def load_all(pdfs):
                 print(f"Warning: {pdf} loaded 0 pages (no extractable text).", file=sys.stderr)
             for d in loaded:
                 d.metadata = d.metadata or {}
-                d.metadata['source'] = str(pdf)
+                d.metadata['source'] = str(pdf) # The source of every document is already preserved in its metadata. Beneficial for module-wise question generation in future
             docs.extend(loaded)
         except Exception as e:
             print(f"Error Loading {pdf}: {e}", file=sys.stderr)
@@ -112,9 +111,15 @@ def chunk(doc_path, collection_name: str):
 
     print("Indexing of documents done....")
 
+    chunk_counts = Counter(doc.metadata['source'] for doc in chunks)
+
     return {
         "stored": True,
         "chunks": len(chunks),
         "source": str(pdf_paths[0]),
+        "sources": [str(pdf) for pdf in pdf_paths],
+        "document_count": len(pdf_paths),
+        "indexed_document_count": len(chunk_counts),
+        "chunks_per_document": dict(chunk_counts),
         "collection_name": collection_name,
     }
