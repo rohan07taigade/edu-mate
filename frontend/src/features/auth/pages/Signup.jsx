@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Mail, Lock, User, Eye, EyeOff, Sparkles, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
-import AuthLayout from './AuthLayout';
+import AuthLayout from '../components/AuthLayout';
 
 export default function Signup() {
   const [name, setName] = useState('');

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Mail, ArrowLeft, Loader2, CheckCircle, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import AuthLayout from './AuthLayout';
+import AuthLayout from '../components/AuthLayout';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');

@@ -9,8 +9,8 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
-from langchain_ollama import OllamaEmbeddings
 from collections import Counter
+from langchain_ollama import OllamaEmbeddings
 
 load_dotenv()
 

@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Mail, Lock, Eye, EyeOff, Sparkles, Loader2, AlertCircle } from 'lucide-react';
-import AuthLayout from './AuthLayout';
-import { useAuth } from '../context/AuthContext';
+import AuthLayout from '../components/AuthLayout';
+import { useAuth } from '../hooks/useAuth';
 
 export default function Login() {
   const [email, setEmail] = useState('');
