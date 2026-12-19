@@ -10,10 +10,13 @@ export default {
         sans: ['Inter', 'sans-serif'],
       },
       colors: {
-        primary: '#4F46E5', // Indigo 600
-        secondary: '#10B981', // Emerald 500
-        dark: '#1F2937', // Gray 800
-        light: '#F3F4F6', // Gray 100
+        primary: '#8B5CF6', // Electric violet
+        secondary: '#6366F1', // Indigo
+        dark: '#080812', // Midnight background
+        light: '#F7F7FC', // Complementary light background
+        highlight: '#C4B5FD',
+        surface: '#19182D',
+        border: '#302A49',
       }
     },
   },
