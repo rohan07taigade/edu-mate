@@ -13,15 +13,20 @@ const BLOOMS_BADGE_STYLES = {
     evaluate: { label: 'Evaluate', classes: 'bg-orange-500/10 text-orange-300 border-orange-500/20' },
     create: { label: 'Create', classes: 'bg-pink-500/10 text-pink-300 border-pink-500/20' },
 };
+const questionNumber = (value, fallback) => typeof value === 'string' || typeof value === 'number' ? value : fallback;
 
 // ─── Component ────────────────────────────────────────────────────────────────
-const AssessmentView = ({ assessmentData }) => {
+const AssessmentView = ({ assessmentData, chapterName = '', saveStatus = 'idle' }) => {
     const [viewMode, setViewMode] = useState('question');
     const [expandedExplanations, setExpandedExplanations] = useState({});
     const [downloading, setDownloading] = useState(false);
+    const [downloadMessage, setDownloadMessage] = useState('');
 
-    const mcqs = assessmentData?.mcqs || [];
-    const subjectiveQuestions = assessmentData?.subjective_questions || [];
+    const rawMcqs = assessmentData?.mcqs;
+    const rawSubjective = assessmentData?.subjective_questions;
+    const validShape = assessmentData && (Array.isArray(rawMcqs) || Array.isArray(rawSubjective));
+    const mcqs = Array.isArray(rawMcqs) ? rawMcqs.filter(item => item && typeof item === 'object') : [];
+    const subjectiveQuestions = Array.isArray(rawSubjective) ? rawSubjective.filter(item => item && typeof item === 'object') : [];
 
     const [activeQuestionType, setActiveQuestionType] = useState(
         mcqs.length > 0 ? 'mcq' : 'subjective',
@@ -39,8 +44,8 @@ const AssessmentView = ({ assessmentData }) => {
 
     if (mcqs.length === 0 && subjectiveQuestions.length === 0) {
         return (
-            <div className="text-center p-8 text-gray-500">
-                No assessment data available.
+            <div className="assessment-empty-state" role="status">
+                <h3>No questions were returned</h3><p>The assessment contains no multiple-choice or subjective questions.</p>
             </div>
         );
     }
@@ -54,28 +59,40 @@ const AssessmentView = ({ assessmentData }) => {
 
     const handleDownload = async (fn) => {
         setDownloading(true);
-        try { await fn(mcqs, subjectiveQuestions); } finally { setDownloading(false); }
+        setDownloadMessage('');
+        try { await fn(mcqs, subjectiveQuestions); setDownloadMessage('Download prepared.'); }
+        catch (error) { setDownloadMessage(error?.message || 'The document could not be created. Please try again.'); }
+        finally { setDownloading(false); }
     };
+
+    if (!validShape) return <div className="assessment-empty-state" role="alert"><h3>Assessment results could not be displayed</h3><p>The generation response did not contain the expected question lists. Your setup is still available; try generating again.</p></div>;
 
     return (
         <div className="w-full pb-20">
 
+            <section className="assessment-results-overview" aria-label="Assessment overview">
+                <div><span>ASSESSMENT TOPIC</span><h2>{chapterName || 'Generated Assessment'}</h2></div>
+                <strong className="results-total">{mcqs.length + subjectiveQuestions.length}<small> questions</small></strong>
+                <div className="results-overview-counts"><span>MCQs <b>{mcqs.length}</b></span><span>Subjective <b>{subjectiveQuestions.length}</b></span></div>
+                {(mcqs.length + subjectiveQuestions.length) > 0 && <div className="results-bloom-summary"><span>Bloom’s levels</span>{Object.entries([...mcqs, ...subjectiveQuestions].reduce((counts, item) => { const level = typeof item.bloom_level === 'string' ? item.bloom_level.trim() : ''; if (level) counts[level] = (counts[level] || 0) + 1; return counts; }, {})).map(([level, count]) => <span key={level}>{level} <b>{count}</b></span>)}</div>}
+            </section>
+            {saveStatus !== 'idle' && <p className={`assessment-save-feedback save-${saveStatus}`} role="status" aria-live="polite">{saveStatus === 'saving' ? 'Saving this assessment to My Assessments…' : saveStatus === 'saved' ? 'Assessment saved to My Assessments.' : 'Assessment was generated, but could not be saved to My Assessments.'}</p>}
+            {downloadMessage && <p className="assessment-download-feedback" role="status" aria-live="polite">{downloadMessage}</p>}
+
             {/* ── Sticky header ── */}
-            <div className="sticky top-0 z-20 backdrop-blur-xl bg-black/60 border-b border-white/[0.08] px-3 py-2.5 mb-8 flex justify-between items-center gap-3 rounded-2xl overflow-x-auto">
-                <div className="flex items-center gap-3 flex-shrink-0">
-                    <h2 className="text-base font-semibold text-white/80 ml-2 hidden sm:block whitespace-nowrap">
+            <div className="assessment-results-toolbar">
+                <div className="assessment-results-primary">
+                    <h2>
                         Assessment Result
                     </h2>
 
                     {mcqs.length > 0 && subjectiveQuestions.length > 0 && (
-                        <div className="flex bg-white/5 border border-white/10 p-1 rounded-xl">
+                        <div className="assessment-results-tabs" role="group" aria-label="Question type">
                             <button
                                 onClick={() => setActiveQuestionType('mcq')}
+                                aria-pressed={activeQuestionType === 'mcq'}
                                 className={clsx(
-                                    'px-3 py-1.5 rounded-lg text-xs font-medium transition-all',
-                                    activeQuestionType === 'mcq'
-                                        ? 'bg-violet-600/80 text-white'
-                                        : 'text-white/40 hover:text-white/70'
+                                    'assessment-results-tab', activeQuestionType === 'mcq' && 'is-active'
                                 )}
                             >
                                 MCQs ({mcqs.length})
@@ -83,11 +100,9 @@ const AssessmentView = ({ assessmentData }) => {
 
                             <button
                                 onClick={() => setActiveQuestionType('subjective')}
+                                aria-pressed={activeQuestionType === 'subjective'}
                                 className={clsx(
-                                    'px-3 py-1.5 rounded-lg text-xs font-medium transition-all',
-                                    activeQuestionType === 'subjective'
-                                        ? 'bg-violet-600/80 text-white'
-                                        : 'text-white/40 hover:text-white/70'
+                                    'assessment-results-tab', activeQuestionType === 'subjective' && 'is-active'
                                 )}
                             >
                                 Subjective ({subjectiveQuestions.length})
@@ -96,15 +111,13 @@ const AssessmentView = ({ assessmentData }) => {
                     )}
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
-                    <div className="flex bg-white/5 border border-white/10 p-1 rounded-xl">
+                <div className="assessment-results-actions">
+                    <div className="assessment-results-tabs assessment-results-view-tabs" role="group" aria-label="Assessment document view">
                         <button
                             onClick={() => setViewMode('question')}
+                            aria-pressed={viewMode === 'question'}
                             className={clsx(
-                                'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200',
-                                viewMode === 'question'
-                                    ? 'bg-violet-600/80 text-white shadow-sm'
-                                    : 'text-white/40 hover:text-white/70'
+                                'assessment-results-tab', viewMode === 'question' && 'is-active'
                             )}
                         >
                             <FileText size={15} />
@@ -113,11 +126,9 @@ const AssessmentView = ({ assessmentData }) => {
 
                         <button
                             onClick={() => setViewMode('answer')}
+                            aria-pressed={viewMode === 'answer'}
                             className={clsx(
-                                'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200',
-                                viewMode === 'answer'
-                                    ? 'bg-emerald-600/80 text-white shadow-sm'
-                                    : 'text-white/40 hover:text-white/70'
+                                'assessment-results-tab', viewMode === 'answer' && 'is-answer-active'
                             )}
                         >
                             <Key size={15} />
@@ -129,7 +140,7 @@ const AssessmentView = ({ assessmentData }) => {
                         <button
                             onClick={() => handleDownload(downloadQuestionDocx)}
                             disabled={downloading}
-                            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-violet-900/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="assessment-results-download"
                         >
                             <Download size={15} />
                             {downloading ? 'Generating…' : 'Download Question Paper (.docx)'}
@@ -138,7 +149,7 @@ const AssessmentView = ({ assessmentData }) => {
                         <button
                             onClick={() => handleDownload(downloadAnswerKeyDocx)}
                             disabled={downloading}
-                            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-900/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                            className="assessment-results-download is-answer-download"
                         >
                             <Download size={15} />
                             {downloading ? 'Generating…' : 'Download Answer Key (.docx)'}
@@ -161,11 +172,11 @@ const AssessmentView = ({ assessmentData }) => {
                         <div className="flex items-start justify-between mb-4">
                             <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-xs font-bold text-white/30 uppercase tracking-widest">
-                                    Question {mcq.question_no || index + 1}
+                                    Question {questionNumber(mcq.question_no, index + 1)}
                                 </span>
                                 {/* Bloom's badge — website only, never in Word docs */}
-                                {mcq.bloom_level && (() => {
-                                    const key = mcq.bloom_level.toLowerCase();
+                                {typeof mcq.bloom_level === 'string' && mcq.bloom_level && (() => {
+                                    const key = typeof mcq.bloom_level === 'string' ? mcq.bloom_level.toLowerCase() : '';
                                     const badge = BLOOMS_BADGE_STYLES[key];
                                     return badge ? (
                                         <span className={clsx(
@@ -185,17 +196,18 @@ const AssessmentView = ({ assessmentData }) => {
                             </div>
                             {viewMode === 'answer' && (
                                 <span className="text-xs px-2 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md font-mono">
-                                    Correct: {mcq.correct_answer}
+                                    Correct: {typeof mcq.correct_answer === 'string' ? mcq.correct_answer : 'Not provided'}
                                 </span>
                             )}
                         </div>
 
                         <h3 className="text-base font-medium text-white/90 mb-5 leading-relaxed">
-                            {mcq.question}
+                            {typeof mcq.question === 'string' && mcq.question ? mcq.question : 'Question text is unavailable.'}
                         </h3>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                            {mcq.answer_options.map((option, optIndex) => {
+                            {(Array.isArray(mcq.answer_options) ? mcq.answer_options : []).map((rawOption, optIndex) => {
+                                const option = String(rawOption ?? '');
                                 const isAnswerMode = viewMode === 'answer';
                                 const isCorrect = isAnswerMode && (
                                     option === mcq.correct_answer ||
@@ -228,7 +240,7 @@ const AssessmentView = ({ assessmentData }) => {
                         </div>
 
                         {/* Explanation — answer mode only, website only */}
-                        {viewMode === 'answer' && mcq.explaination && (
+                        {viewMode === 'answer' && ((typeof mcq.explaination === 'string' && mcq.explaination) || (typeof mcq.explanation === 'string' && mcq.explanation)) && (
                             <div className="mt-5 pt-4 border-t border-white/[0.08]">
                                 <button
                                     onClick={() => toggleExplanation(`mcq-${index}`)}
@@ -247,7 +259,7 @@ const AssessmentView = ({ assessmentData }) => {
                                 >
                                     <div className="pt-2 text-sm text-white/50 leading-relaxed bg-violet-500/5 border border-violet-500/10 p-3 rounded-xl mt-2">
                                         <span className="font-semibold text-violet-300">Explanation: </span>
-                                        {mcq.explaination}
+                                        {typeof mcq.explaination === 'string' && mcq.explaination ? mcq.explaination : mcq.explanation}
                                     </div>
                                 </Motion.div>
                             </div>
@@ -256,7 +268,7 @@ const AssessmentView = ({ assessmentData }) => {
                 ))}
                 {activeQuestionType === 'subjective' && subjectiveQuestions.map((item, index) => {
                     const explanationKey = `subjective-${index}`;
-                    const bloomKey = item.bloom_level?.toLowerCase();
+                    const bloomKey = typeof item.bloom_level === 'string' ? item.bloom_level.toLowerCase() : '';
                     const badge = BLOOMS_BADGE_STYLES[bloomKey];
 
                     return (
@@ -270,10 +282,10 @@ const AssessmentView = ({ assessmentData }) => {
                             <div className="flex items-start justify-between mb-4">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <span className="text-xs font-bold text-white/30 uppercase tracking-widest">
-                                        Question {item.question_no || index + 1}
+                                        Question {questionNumber(item.question_no, index + 1)}
                                     </span>
 
-                                    {item.bloom_level && (
+                                    {typeof item.bloom_level === 'string' && item.bloom_level && (
                                         <span className={clsx(
                                             'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border',
                                             badge
@@ -292,7 +304,7 @@ const AssessmentView = ({ assessmentData }) => {
                             </div>
 
                             <h3 className="text-base font-medium text-white/90 leading-relaxed">
-                                {item.question}
+                                {typeof item.question === 'string' && item.question ? item.question : 'Question text is unavailable.'}
                             </h3>
 
                             {viewMode === 'answer' && (
@@ -301,10 +313,10 @@ const AssessmentView = ({ assessmentData }) => {
                                         Model Answer
                                     </p>
                                     <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
-                                        {item.model_answer}
+                                        {typeof item.model_answer === 'string' && item.model_answer ? item.model_answer : 'No model answer was provided.'}
                                     </p>
 
-                                    {item.explanation && (
+                                    {typeof item.explanation === 'string' && item.explanation && (
                                         <div className="mt-4">
                                             <button
                                                 onClick={() => toggleExplanation(explanationKey)}

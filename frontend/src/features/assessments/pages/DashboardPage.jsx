@@ -1,325 +1,111 @@
 import React from 'react';
-import { motion as Motion, AnimatePresence } from 'framer-motion';
-import {
-  Loader2, Sparkles, AlertTriangle, ArrowLeft, Plus, Minus, RefreshCw,
-} from 'lucide-react';
-import { useAuth } from '../../auth/hooks/useAuth';
+import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Sparkles, AlertTriangle, ArrowLeft, Plus, Minus, RefreshCw, FileText, CheckCircle2, BookOpen, CircleHelp, Loader2 } from 'lucide-react';
 import { BLOOMS_LEVELS } from '../../../shared/constants/blooms';
 import FileUpload from '../components/FileUpload';
 import AssessmentView from '../components/AssessmentView';
 
+const explanations = {
+  remember: 'Recall facts, terms and basic information.',
+  understand: 'Explain concepts and interpret information.',
+  apply: 'Use knowledge to solve problems.',
+  analyze: 'Break information into parts and examine relationships.',
+  evaluate: 'Judge ideas using evidence and criteria.',
+  create: 'Develop something new using acquired knowledge.',
+};
+
+function CountControl({ label, value, onChange, min = 0 }) {
+  return <div className="assessment-count-control" aria-label={`${label}: ${value}`}>
+    <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(-1)}><Minus size={15}/></button>
+    <output aria-live="polite">{value}</output>
+    <button type="button" aria-label={`Increase ${label}`} onClick={() => onChange(1)}><Plus size={15}/></button>
+  </div>;
+}
+
 export default function DashboardPage({
   appState, collectionName, handleFilesChange, chapterName, setChapterName,
-  bloomsLevels, totalQuestions, adjustLevel,
-  mcqCount, subjectiveCount, bloomTotal, countsMatch, adjustQuestionCount,
-  isProcessingFile, handleFileUpload, handleGenerate,
-  assessmentData, resetApp, handleRegenerate, error, loadingMessage,
+  bloomsLevels, totalQuestions, adjustLevel, mcqCount, subjectiveCount,
+  bloomTotal, countsMatch, adjustQuestionCount, isProcessingFile,
+  handleFileUpload, handleGenerate, selectedFiles, setSelectedFiles,
+  uploadStatus, chunkingProgress, assessmentData, resetApp, handleRegenerate, error, loadingMessage, saveStatus,
 }) {
-  const { user } = useAuth();
-  const displayName = user?.name ? `Prof. ${user.name}` : 'Professor';
-  return (
-    <AnimatePresence mode="wait">
+  const reducedMotion = useReducedMotion();
+  const ready = Boolean(chapterName.trim() && collectionName && !isProcessingFile && countsMatch && totalQuestions > 0);
+  const allocationValid = bloomTotal === totalQuestions;
+  const allocationText = allocationValid
+    ? `${bloomTotal} of ${totalQuestions} questions allocated`
+    : bloomTotal < totalQuestions
+      ? `${totalQuestions - bloomTotal} questions remaining`
+      : `${bloomTotal - totalQuestions} questions over allocated`;
 
-      {/* SETUP */}
-      {appState === 'SETUP' && (
-        <Motion.div
-          key="setup"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -16 }}
-          transition={{ duration: 0.3 }}
-        >
-          {/* Header */}
-          <div className="mb-8">
-            <p className="text-white/40 text-sm font-medium mb-1">Dashboard</p>
-            <h1 className="text-3xl font-bold text-white">
-              Welcome back, <span className="bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent">{displayName}</span>
-            </h1>
-          </div>
+  return <AnimatePresence mode="wait">
+    {appState === 'SETUP' && <Motion.div key="setup" className="assessment-page" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
+      <header className="assessment-intro">
+        <span className="assessment-eyebrow"><Sparkles size={15}/> ASSESSMENT BUILDER</span>
+        <h2>Create New Assessment</h2>
+        <p>Build a balanced assessment from your learning materials using AI-powered question generation.</p>
+      </header>
 
-          {/* Create New Assessment card */}
-          <div className="glass p-7">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <h2 className="text-lg font-semibold text-white">Create New Assessment</h2>
+      <div className="assessment-layout">
+        <div className="assessment-form-column">
+          <section className="assessment-section">
+            <div className="assessment-section-heading"><span className="assessment-step">01</span><div><h3>Learning material</h3><p>Upload the PDFs you want to use as source material.</p></div></div>
+            <FileUpload onFileUpload={handleFileUpload} onFilesChange={handleFilesChange} files={selectedFiles} setFiles={setSelectedFiles} isProcessing={isProcessingFile} uploadStatus={uploadStatus} progress={chunkingProgress}/>
+            {error && appState === 'SETUP' && <p className="assessment-upload-error" role="alert">{error}</p>}
+          </section>
+
+          <section className="assessment-section">
+            <div className="assessment-section-heading"><span className="assessment-step">02</span><div><h3>Topic / Chapter / Module</h3><p>Identify the subject matter for which the assessment is being generated.</p></div></div>
+            <label className="sr-only" htmlFor="assessment-topic">Topic / Chapter / Module</label>
+            <input id="assessment-topic" type="text" value={chapterName} onChange={event => setChapterName(event.target.value)} placeholder="e.g., Unit 3 – Asynchronous JavaScript" className="glass-input"/>
+          </section>
+
+          <section className="assessment-section">
+            <div className="assessment-section-heading"><span className="assessment-step">03</span><div><h3>Question configuration</h3><p>Choose the number of questions in each format.</p></div></div>
+            <div className="assessment-question-grid">
+              <article className="assessment-question-card"><div><h4>MCQs</h4><p>Questions with answer options</p></div><CountControl label="MCQ count" value={mcqCount} onChange={delta => adjustQuestionCount('mcq', delta)}/></article>
+              <article className="assessment-question-card"><div><h4>Subjective Questions</h4><p>Descriptive questions with model answers</p></div><CountControl label="Subjective question count" value={subjectiveCount} onChange={delta => adjustQuestionCount('subjective', delta)}/></article>
             </div>
+            <div className="assessment-total-line"><span>Total questions</span><strong>{totalQuestions}</strong></div>
+          </section>
 
-            {/* Step 1 — Upload */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
-                Step 1 · Upload Material
-              </label>
-              <FileUpload
-                onFileUpload={handleFileUpload}
-                onFilesChange={handleFilesChange}
-              />
-              {isProcessingFile && (
-                <p className="text-xs text-violet-400 mt-2 animate-pulse flex items-center gap-1">
-                  <Loader2 className="w-3 h-3 animate-spin" /> Analyzing document structure…
-                </p>
-              )}
-              {collectionName && !isProcessingFile && (
-                <p className="text-xs text-emerald-400 mt-2 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> Document ready for AI generation
-                </p>
-              )}
+          <section className="assessment-section assessment-blooms-section">
+            <div className="assessment-section-heading"><span className="assessment-step">04</span><div><h3>Bloom’s Taxonomy distribution</h3><p>Allocate every question across the six learning levels.</p></div></div>
+            <div className={`assessment-allocation ${allocationValid ? 'is-valid' : bloomTotal > totalQuestions ? 'is-over' : 'is-under'}`} role="status" aria-live="polite">
+              {allocationValid ? <CheckCircle2 size={17}/> : <AlertTriangle size={17}/>}<strong>{allocationText}</strong><span>Bloom’s total: {bloomTotal}</span>
             </div>
-
-            {/* Step 2 — Question Types */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
-                Step 2 · Question Types
-              </label>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {[
-                  {
-                    key: 'mcq',
-                    label: 'Multiple Choice Questions',
-                    description: 'Questions with answer options',
-                    count: mcqCount,
-                  },
-                  {
-                    key: 'subjective',
-                    label: 'Subjective Questions',
-                    description: 'Descriptive questions with model answers',
-                    count: subjectiveCount,
-                  },
-                ].map(type => (
-                  <div
-                    key={type.key}
-                    className="glass-inner rounded-xl border border-violet-500/20 p-4"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-semibold text-white/85">
-                          {type.label}
-                        </p>
-                        <p className="text-xs text-white/40 mt-1">
-                          {type.description}
-                        </p>
-                      </div>
-
-                      <div className="inline-flex items-stretch rounded-lg overflow-hidden border border-violet-500/30">
-                        <button
-                          type="button"
-                          onClick={() => adjustQuestionCount(type.key, -1)}
-                          className="px-2.5 flex items-center justify-center bg-violet-500/20 hover:bg-violet-500/45 text-white/70 hover:text-white transition-colors"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-
-                        <span className="min-w-[38px] px-3 py-2 flex items-center justify-center bg-violet-500/35 text-sm font-bold text-white">
-                          {type.count}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => adjustQuestionCount(type.key, 1)}
-                          className="px-2.5 flex items-center justify-center bg-violet-500/20 hover:bg-violet-500/45 text-white/70 hover:text-white transition-colors"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-                <span className="text-white/45">
-                  Requested questions:
-                  <span className="ml-1 font-bold text-white">{totalQuestions}</span>
-                </span>
-
-                <span className="text-white/45">
-                  Bloom's total:
-                  <span className="ml-1 font-bold text-white">{bloomTotal}</span>
-                </span>
-
-                <span
-                  className={
-                    countsMatch
-                      ? 'text-emerald-400'
-                      : 'text-amber-400'
-                  }
-                >
-                  {countsMatch
-                    ? '✓ Counts match — ready to generate'
-                    : '⚠ Question-type total must match Bloom’s total'}
-                </span>
-              </div>
+            <div className="assessment-bloom-list">
+              {BLOOMS_LEVELS.map(level => <div className="assessment-bloom-row" key={level.key}>
+                <div className="assessment-bloom-copy"><h4>{level.label}</h4><p>{explanations[level.key]}</p></div>
+                <CountControl label={`${level.label} questions`} value={bloomsLevels[level.key]} onChange={delta => adjustLevel(level.key, delta)}/>
+              </div>)}
             </div>
+          </section>
 
-            {/* Step 3 — Bloom's */}
-            <div className="mb-6">
-              <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
-                Step 3 · Bloom's Taxonomy Factors
-              </label>
+          <button type="button" onClick={handleGenerate} disabled={!ready} className="assessment-generate-button">
+            {isProcessingFile ? <Loader2 size={19} className="animate-spin"/> : <Sparkles size={19}/>}
+            {isProcessingFile ? 'Waiting for file processing…' : !collectionName ? 'Upload and process PDFs to continue' : !chapterName.trim() ? 'Add a topic to continue' : !countsMatch ? 'Match Bloom’s allocation to the question total' : 'Generate Assessment'}
+          </button>
+        </div>
 
-              {/* Total questions box — compact */}
-              <div className="mb-4 flex items-center gap-2">
-                <span className="text-xs text-white/40">Bloom's Total:</span>
-                <div className="glass-inner px-3 py-1 rounded-lg flex items-center justify-center min-w-[40px]">
-                  <span className="text-white font-bold text-base">{bloomTotal}</span>
-                </div>
-              </div>
+        <aside className="assessment-blueprint" aria-label="Live assessment blueprint">
+          <div className="assessment-blueprint-heading"><span><FileText size={17}/></span><div><p>LIVE BLUEPRINT</p><h3>Your assessment</h3></div></div>
+          <div className="assessment-blueprint-topic"><span>TOPIC</span><strong>{chapterName.trim() || 'Add a topic or chapter'}</strong></div>
+          <div className="assessment-blueprint-total"><span>Total questions</span><strong>{totalQuestions}</strong></div>
+          <div className="assessment-blueprint-stat-grid"><div><span>MCQs</span><strong>{mcqCount}</strong></div><div><span>Subjective</span><strong>{subjectiveCount}</strong></div></div>
+          <div className="assessment-blueprint-levels"><h4>Bloom’s distribution</h4>{BLOOMS_LEVELS.map(level => <div key={level.key}><span>{level.label}</span><strong>{bloomsLevels[level.key]}</strong></div>)}</div>
+          <p className="assessment-blueprint-files">{collectionName ? `${selectedFiles.length} PDF${selectedFiles.length === 1 ? '' : 's'} processed and ready` : `${selectedFiles.length} PDF${selectedFiles.length === 1 ? '' : 's'} selected`}</p>
+        </aside>
+      </div>
+    </Motion.div>}
 
-              {/* Bloom's pills — seamless single unit */}
-              <div className="flex flex-wrap gap-2">
-                {BLOOMS_LEVELS.map(level => (
-                  <div
-                    key={level.key}
-                    className="inline-flex items-stretch rounded-lg overflow-hidden border border-violet-500/30 shadow-md"
-                  >
-                    {/* Label */}
-                    <span className="text-white/80 font-semibold text-sm px-3 flex items-center whitespace-nowrap select-none bg-violet-600/20">
-                      {level.label}
-                    </span>
-
-                    {/* Minus */}
-                    <button
-                      type="button"
-                      onClick={() => adjustLevel(level.key, -1)}
-                      className="px-2.5 flex items-center justify-center bg-violet-500/25 hover:bg-violet-500/50 text-white/70 hover:text-white transition-colors border-l border-violet-500/30"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-
-                    {/* Counter */}
-                    <span className="text-white font-bold text-sm px-3 py-2 flex items-center justify-center bg-violet-500/35 min-w-[34px] select-none">
-                      {bloomsLevels[level.key]}
-                    </span>
-
-                    {/* Plus */}
-                    <button
-                      type="button"
-                      onClick={() => adjustLevel(level.key, 1)}
-                      className="px-2.5 flex items-center justify-center bg-violet-500/25 hover:bg-violet-500/50 text-white/70 hover:text-white transition-colors border-l border-violet-500/30"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Step 3 — Chapter name */}
-            <div className="mb-7">
-              <label className="block text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
-                Step 3 · Chapter / Module Name
-              </label>
-              <input
-                type="text"
-                value={chapterName}
-                onChange={e => setChapterName(e.target.value)}
-                placeholder="E.g., Asynchronous Node.js"
-                className="glass-input"
-              />
-            </div>
-
-            {/* Generate button */}
-            <button
-              onClick={handleGenerate}
-              disabled={!chapterName.trim() || !collectionName || isProcessingFile || !countsMatch}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600
-                         hover:from-violet-500 hover:to-indigo-500
-                         text-white font-semibold text-base
-                         flex items-center justify-center gap-2
-                         shadow-xl shadow-violet-900/40
-                         transition-all duration-200
-                         disabled:opacity-40 disabled:cursor-not-allowed
-                         active:scale-[0.99]"
-            >
-              <Sparkles className="w-5 h-5" />
-              {isProcessingFile
-                ? 'Waiting for file processing…'
-                : !collectionName
-                  ? 'Upload a file to start'
-                  : !countsMatch
-                    ? 'Match question counts with Bloom totals'
-                    : 'Generate AI Assessment'}
-            </button>
-          </div>
-        </Motion.div>
-      )}
-
-      {/* GENERATING */}
-      {appState === 'GENERATING' && (
-        <Motion.div
-          key="generating"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="flex flex-col items-center justify-center min-h-[60vh] text-center"
-        >
-          <div className="relative w-24 h-24 mb-8">
-            <div className="absolute inset-0 rounded-full border-t-2 border-violet-500 animate-spin" />
-            <div className="absolute inset-3 rounded-full border-t-2 border-indigo-400 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Sparkles className="w-8 h-8 text-violet-400 animate-pulse" />
-            </div>
-          </div>
-          <h3 className="text-2xl font-bold text-white mb-2">Generating Assessment</h3>
-          <p className="text-white/40 animate-pulse">{loadingMessage}</p>
-        </Motion.div>
-      )}
-
-      {/* RESULTS */}
-      {appState === 'RESULTS' && assessmentData && (
-        <Motion.div
-          key="results"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="w-full"
-        >
-          <div className="flex items-center gap-3 mb-6 flex-wrap">
-            <button
-              onClick={resetApp}
-              className="flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> New Assessment
-            </button>
-
-            <button
-              onClick={handleRegenerate}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl
-                         bg-gradient-to-r from-violet-600/80 to-indigo-600/80
-                         hover:from-violet-500 hover:to-indigo-500
-                         text-white text-sm font-semibold
-                         shadow-lg shadow-violet-900/30
-                         transition-all duration-200 active:scale-95"
-            >
-              <RefreshCw className="w-4 h-4" /> Regenerate Questions
-            </button>
-          </div>
-          <AssessmentView assessmentData={assessmentData} />
-        </Motion.div>
-      )}
-
-      {/* ERROR */}
-      {appState === 'ERROR' && (
-        <Motion.div
-          key="error"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center justify-center min-h-[60vh]"
-        >
-          <div className="glass p-10 max-w-md w-full text-center">
-            <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-5">
-              <AlertTriangle className="w-8 h-8 text-red-400" />
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">Something went wrong</h3>
-            <p className="text-white/40 mb-7 text-sm">{error || 'An unexpected error occurred.'}</p>
-            <button onClick={resetApp} className="btn-primary w-full py-3">
-              Try Again
-            </button>
-          </div>
-        </Motion.div>
-      )}
-
-    </AnimatePresence>
-  );
+    {appState === 'GENERATING' && <Motion.div key="generating" className="assessment-progress" initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: .985 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .28 }}>
+      <div className="assessment-progress-art" aria-hidden="true"><span className="assessment-progress-ring assessment-progress-ring-one"/><span className="assessment-progress-ring assessment-progress-ring-two"/><span className="assessment-progress-core"><BookOpen size={30}/></span><Sparkles className="assessment-progress-spark" size={19}/></div>
+      <span className="assessment-eyebrow"><CircleHelp size={14}/> AI ASSESSMENT BUILDER</span><h2>Generating Your Assessment</h2><p>EduMate is transforming your learning material into an assessment.</p><p className="assessment-progress-status" role="status" aria-live="polite">{loadingMessage || 'Preparing your questions from the selected learning material…'}</p>
+    </Motion.div>}
+    {appState === 'RESULTS' && assessmentData && <Motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full">
+      <div className="assessment-result-actions"><button type="button" onClick={resetApp}><ArrowLeft size={16}/> New Assessment</button><button type="button" onClick={handleRegenerate}><RefreshCw size={16}/> Regenerate Questions</button></div><AssessmentView assessmentData={assessmentData} chapterName={chapterName} saveStatus={saveStatus}/>
+    </Motion.div>}
+    {appState === 'ERROR' && <Motion.div key="error" className="assessment-error" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1 }}><div className="assessment-error-icon"><AlertTriangle size={28}/></div><h2>Something went wrong</h2><p>{error || 'An unexpected error occurred.'}</p><button type="button" className="btn-primary" onClick={resetApp}>Try Again</button></Motion.div>}
+  </AnimatePresence>;
 }

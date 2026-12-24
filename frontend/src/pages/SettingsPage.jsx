@@ -11,10 +11,7 @@ export default function SettingsPage() {
       exit={{ opacity: 0, y: -16 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="mb-8">
-        <p className="text-white/40 text-sm font-medium mb-1">Settings</p>
-        <h1 className="text-3xl font-bold text-white">Settings</h1>
-      </div>
+      <header className="app-page-heading"><span className="app-page-heading__eyebrow">YOUR ACCOUNT</span><h2 className="app-page-heading__title">Settings</h2></header>
       <div className="glass p-12 flex flex-col items-center justify-center text-center min-h-[300px]">
         <Settings className="w-12 h-12 text-white/10 mb-4" />
         <p className="text-white/30 text-sm">Settings panel coming soon.</p>

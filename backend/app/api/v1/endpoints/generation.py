@@ -64,14 +64,19 @@ def chunking_status(job_id : str):
 
     if job is None:
         return {"status" : None}
+
+    progress = job.meta.get("progress") if isinstance(job.meta, dict) else None
     
     if job.is_failed:
-        return {"status" : "failed", "error": str(job.exc_info)}
+        return {"status" : "failed", "error": str(job.exc_info), "progress": progress}
     
-    if job.is_finished and job.result.get('stored'):
-        return {"status" : "chunked", "result": job.result}
+    if job.is_finished:
+        if isinstance(job.result, dict) and job.result.get('stored'):
+            finished_progress = {**progress, "stage": "completed", "indexed_chunks": job.result.get("chunks")} if isinstance(progress, dict) else None
+            return {"status" : "chunked", "result": job.result, "progress": finished_progress}
+        return {"status": "failed", "error": "Indexing job finished without a stored collection.", "progress": progress}
     
-    return { "status" : job.get_status()}
+    return { "status" : job.get_status(), "progress": progress}
 
 @router.post('/chat')
 def chat(

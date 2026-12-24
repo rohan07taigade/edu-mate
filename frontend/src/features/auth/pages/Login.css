@@ -7,6 +7,13 @@
     radial-gradient(ellipse at 82% 76%, rgba(79, 78, 188, 0.13), transparent 32rem),
     linear-gradient(135deg, #080812 0%, #0c0b1c 52%, #0a0a17 100%) !important;
 }
+html.light .login-auth-layout {
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(112, 69, 216, .10), transparent 34rem),
+    radial-gradient(ellipse at 82% 76%, rgba(85, 88, 216, .08), transparent 32rem),
+    linear-gradient(135deg, #f8f7fc 0%, #f2f1f9 52%, #f6f5fb 100%) !important;
+}
+html.light .login-auth-layout::before { background-image: linear-gradient(rgba(54, 43, 89, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(54, 43, 89, .025) 1px, transparent 1px); }
 .login-auth-layout::before {
   position: absolute;
   z-index: 0;
@@ -136,3 +143,40 @@
 @media (prefers-reduced-motion: reduce) {
   .login-auth-layout *, .login-auth-layout *::before, .login-auth-layout *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Semantic light surfaces for the public sign-in experience. */
+html.light .login-auth-layout .auth-home-link { border-color: #d7d3e5; background: rgba(255,255,255,.74); color: #4f4b61; }
+html.light .login-auth-layout .auth-home-link:hover { border-color: #b9add7; background: #fff; color: #211d33; }
+html.light .login-story-kicker, html.light .login-card-eyebrow { color: #6843c4; }
+html.light .login-story-kicker svg { color: #7045d8; }
+html.light .login-story h2, html.light .login-card-heading h1 { color: #211d33; }
+html.light .login-story > p, html.light .login-card-heading p { color: #55546a; }
+html.light .login-story-document { border-color: #d7d3e5; background: linear-gradient(125deg, #fff, #f7f5fc); box-shadow: 0 16px 36px rgba(36,27,68,.09); }
+html.light .story-document-top, html.light .story-document-top b { color: #343047; }
+html.light .story-document-top small, html.light .login-story-caption { color: #5f5b70; }
+html.light .story-document-top > svg { color: #7045d8; }
+html.light .story-file-icon { border-color: #dedbed; background: #f0ecfa; color: #7045d8; }
+html.light .story-document-tags span { border-color: #d7d3e5; background: #f5f2fb; color: #51456f; }
+html.light .login-card { border-color: #d7d3e5; background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(249,248,253,.98)); box-shadow: 0 24px 65px rgba(36,27,68,.12); }
+html.light .login-field label { color: #343047; }
+html.light .login-input { border-color: #d1ccdf; background: #fff; color: #211d33; }
+html.light .login-input::placeholder { color: #767287; }
+html.light .login-input:hover { border-color: #a99bc9; }
+html.light .login-input:focus { border-color: #7045d8; background: #fff; }
+html.light .login-input-icon { color: #6a667c; }
+html.light .login-input-wrap:focus-within .login-input-icon { color: #7045d8; }
+html.light .login-password-toggle { color: #5f5b70; }
+html.light .login-password-toggle:hover { background: #f0ecfa; color: #4f2cac; }
+html.light .login-forgot-link, html.light .login-create-link { color: #5834b5 !important; }
+html.light .login-forgot-link:hover, html.light .login-create-link:hover { color: #40258b !important; }
+html.light .login-create-account { border-color: #dedbed; color: #55546a; }
+html.light .login-submit { background: linear-gradient(110deg, #7045d8, #5558d8); }
+html.light .login-error { border-color: #e6b4bd; background: #fff1f3; color: #a32741; }
+html.light .login-error p { color: #872136; }
+.login-story h2 { font-size: var(--type-content-heading); line-height: 1.18; }
+.login-story > p, .login-card-heading p { font-size: var(--type-body); line-height: var(--line-body); }
+.login-card-heading h1 { font-size: var(--type-page-title); line-height: var(--line-heading); }
+.login-field label { font-size: var(--type-support); }
+.login-forgot-link, .login-create-account { font-size: var(--type-support); }
+.login-input, .login-submit { font-size: var(--type-body); }
+.login-story-kicker, .login-card-eyebrow { font-size: var(--type-meta); }

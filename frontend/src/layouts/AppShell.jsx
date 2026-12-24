@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
@@ -7,10 +7,12 @@ import { useAuth } from '../features/auth/hooks/useAuth';
 import { useAssessmentGenerator } from '../features/assessments/hooks/useAssessmentGenerator';
 import BloomsGuideModal from '../features/assessments/components/BloomsGuideModal';
 import DashboardPage from '../features/assessments/pages/DashboardPage';
+import AssessmentErrorBoundary from '../features/assessments/components/AssessmentErrorBoundary';
 import HistoryPage from '../features/history/pages/HistoryPage';
 import AboutPage from '../pages/AboutPage';
 import QuestionBankPage from '../pages/QuestionBankPage';
 import SettingsPage from '../pages/SettingsPage';
+import DashboardHomePage from '../features/assessments/pages/DashboardHomePage';
 import Sidebar from './Sidebar';
 
 export default function AppShell() {
@@ -19,7 +21,8 @@ export default function AppShell() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const activeNav = ({ '/': 'dashboard', '/history': 'history', '/bank': 'bank', '/settings': 'settings', '/about': 'about' })[location.pathname] || 'dashboard';
+  const activeNav = ({ '/': 'dashboard', '/create-assessment': 'create', '/history': 'history', '/bank': 'bank', '/templates': 'templates', '/resources/blooms-taxonomy': 'blooms', '/help': 'help', '/settings': 'settings' })[location.pathname] || 'dashboard';
+  const pageTitles = { dashboard: 'Dashboard', create: 'Create New Assessment', history: 'My Assessments', bank: 'Question Bank', templates: 'Templates', blooms: "Bloom's Taxonomy Guide", help: 'Help & Support', settings: 'Settings' };
 
   const {
     appState,
@@ -36,6 +39,14 @@ export default function AppShell() {
     error,
     loadingMessage,
     isProcessingFile,
+    selectedFiles,
+    setSelectedFiles,
+    uploadStatus,
+    chunkingJobId,
+    chunkingProgress,
+    generationJobId,
+    generationStatus,
+    saveStatus,
     adjustLevel,
     adjustQuestionCount,
     handleFilesChange,
@@ -44,6 +55,14 @@ export default function AppShell() {
     handleRegenerate,
     resetAssessment,
   } = useAssessmentGenerator();
+
+  useEffect(() => {
+    const shouldWarn = isProcessingFile || appState === 'GENERATING' || selectedFiles.length > 0;
+    if (!shouldWarn) return undefined;
+    const warnBeforeExit = event => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warnBeforeExit);
+    return () => window.removeEventListener('beforeunload', warnBeforeExit);
+  }, [appState, isProcessingFile, selectedFiles.length]);
 
   const resetApp = () => {
     resetAssessment();
@@ -69,23 +88,25 @@ export default function AppShell() {
           <div className="absolute bottom-[-10%] left-[5%] w-[400px] h-[400px] rounded-full glow-secondary blur-[100px]" />
         </div>
 
-        {/* Theme toggle */}
-        <div className="fixed top-5 right-6 z-40">
+        <header className="app-header">
+          <h1>{pageTitles[activeNav]}</h1>
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            className="glass h-10 w-10 rounded-full flex items-center justify-center border border-[var(--border-glass)] hover:scale-[1.02] transition"
+            className="glass h-10 w-10 rounded-xl flex items-center justify-center border border-[var(--border-glass)] hover:scale-[1.02] transition"
             style={{ color: 'var(--text-primary)' }}
           >
             {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
-        </div>
+        </header>
 
         <div className="relative z-10 px-8 py-8 max-w-5xl mx-auto">
           <AnimatePresence mode="wait">
 
-            {activeNav === 'dashboard' && (
+            {activeNav === 'dashboard' && <DashboardHomePage key="dashboard-home" />}
+            {activeNav === 'create' && (
+              <AssessmentErrorBoundary key="assessment-render-boundary">
               <DashboardPage
                 key="dashboard-page"
                 appState={appState}
@@ -102,6 +123,14 @@ export default function AppShell() {
                 countsMatch={countsMatch}
                 adjustQuestionCount={adjustQuestionCount}
                 isProcessingFile={isProcessingFile}
+                uploadStatus={uploadStatus}
+                chunkingJobId={chunkingJobId}
+                chunkingProgress={chunkingProgress}
+                generationJobId={generationJobId}
+                generationStatus={generationStatus}
+                saveStatus={saveStatus}
+                selectedFiles={selectedFiles}
+                setSelectedFiles={setSelectedFiles}
                 handleFileUpload={handleFileUpload}
                 handleGenerate={handleGenerate}
                 assessmentData={assessmentData}
@@ -110,6 +139,7 @@ export default function AppShell() {
                 error={error}
                 loadingMessage={loadingMessage}
               />
+              </AssessmentErrorBoundary>
             )}
 
             {activeNav === 'history' && (
@@ -123,10 +153,7 @@ export default function AppShell() {
             {activeNav === 'settings' && (
               <SettingsPage key="settings-page" />
             )}
-
-            {activeNav === 'about' && (
-              <AboutPage key="about-page" />
-            )}
+            {['templates', 'help'].includes(activeNav) && <section className="glass p-8" key={activeNav}><h2>{pageTitles[activeNav]}</h2><p>This section is under development.</p></section>}
 
           </AnimatePresence>
         </div>

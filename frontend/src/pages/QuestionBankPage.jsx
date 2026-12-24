@@ -11,10 +11,7 @@ export default function QuestionBankPage() {
       exit={{ opacity: 0, y: -16 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="mb-8">
-        <p className="text-white/40 text-sm font-medium mb-1">Question Bank</p>
-        <h1 className="text-3xl font-bold text-white">Question Bank</h1>
-      </div>
+      <header className="app-page-heading"><span className="app-page-heading__eyebrow">TEACHING RESOURCES</span><h2 className="app-page-heading__title">Question Bank</h2></header>
       <div className="glass p-12 flex flex-col items-center justify-center text-center min-h-[300px]">
         <Database className="w-12 h-12 text-white/10 mb-4" />
         <p className="text-white/30 text-sm">Question Bank coming soon.</p>

@@ -4,10 +4,11 @@ import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-moti
 import {
   ArrowDown, ArrowRight, BookOpen, Brain, Check, CircleHelp,
   ClipboardList, FileText, History, Layers3, Lightbulb, Menu, SlidersHorizontal,
-  Sparkles, Upload, X,
+  Sparkles, Upload, X, Sun, Moon,
 } from 'lucide-react';
 import './LandingPage.css';
 import { BLOOMS_LEVELS } from '../shared/constants/blooms';
+import { useTheme } from '../app/theme/useTheme';
 
 const navigation = [
   { label: 'Home', href: '#home', id: 'home' },
@@ -144,6 +145,7 @@ function EducatorUseCases({ reducedMotion }) {
 }
 
 function LandingPage() {
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [openFaq, setOpenFaq] = useState(0);
@@ -178,11 +180,17 @@ function LandingPage() {
               </a>
             ))}
             <div className="mobile-nav-actions">
+              <button type="button" className="landing-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+                {theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}
+              </button>
               <Link to="/login" className="nav-signin" onClick={closeMenu}>Sign In</Link>
               <Link to="/signup" className="button-primary nav-get-started" onClick={closeMenu}>Get Started <ArrowRight size={15} /></Link>
             </div>
           </div>
           <div className="landing-nav-actions">
+            <button type="button" className="landing-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+              {theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}
+            </button>
             <Link to="/login" className="nav-signin">Sign In</Link>
             <Link to="/signup" className="button-primary nav-get-started">Get Started <ArrowRight size={15} /></Link>
           </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/hooks/useAuth';
 import {
   uploadFile,
@@ -20,6 +20,21 @@ export function useAssessmentGenerator() {
   const [error, setError] = useState(null);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [isProcessingFile, setIsProcessingFile] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [uploadStatus, setUploadStatus] = useState('idle');
+  const [chunkingJobId, setChunkingJobId] = useState(null);
+  const [chunkingProgress, setChunkingProgress] = useState(null);
+  const [generationJobId, setGenerationJobId] = useState(null);
+  const [generationStatus, setGenerationStatus] = useState('idle');
+  const [saveStatus, setSaveStatus] = useState('idle');
+  const generationRequestRef = useRef(false);
+  const uploadRequestRef = useRef(false);
+  const activeGenerationJobRef = useRef(null);
+  const savedGenerationJobsRef = useRef(new Set());
+
+  useEffect(() => () => {
+    activeGenerationJobRef.current = null;
+  }, []);
 
   const { getToken } = useAuth();
 
@@ -41,9 +56,14 @@ export function useAssessmentGenerator() {
     }
   };
 
-  const handleFilesChange = () => {
+  const handleFilesChange = (files) => {
+    if (isProcessingFile) return;
+    setSelectedFiles(files);
     setCollectionName(null);
+    setChunkingJobId(null);
+    setChunkingProgress(null);
     setError(null);
+    setUploadStatus('idle');
   };
 
   const pollChunking = async (jobId) => {
@@ -51,9 +71,11 @@ export function useAssessmentGenerator() {
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const response = await pollChunkingStatus(jobId);
+      if (!response || typeof response !== 'object') throw new Error('The indexing status response was invalid.');
+      setChunkingProgress(response.progress || null);
 
       if (response.status === 'chunked') {
-        if (!response.result?.stored || response.result.chunks === 0) {
+        if (!response.result?.stored || !Number.isFinite(response.result.chunks) || response.result.chunks <= 0) {
           throw new Error('No document chunks were stored.');
         }
 
@@ -75,7 +97,10 @@ export function useAssessmentGenerator() {
   };
 
   const handleFileUpload = async (files) => {
+    if (uploadRequestRef.current || !Array.isArray(files) || files.length === 0) return;
+    uploadRequestRef.current = true;
     setIsProcessingFile(true);
+    setUploadStatus('uploading');
     setCollectionName(null);
     setError(null);
 
@@ -85,11 +110,29 @@ export function useAssessmentGenerator() {
       if (response.status !== 'queued') {
         throw new Error('Upload failed to queue.');
       }
+      if (typeof response.job_id !== 'string' || !response.job_id || typeof response.collection_name !== 'string' || !response.collection_name) {
+        throw new Error('Upload response did not include a valid job and collection identifier.');
+      }
 
-      await pollChunking(response.job_id);
+      setChunkingJobId(response.job_id);
+      setUploadStatus('indexing');
+      const result = await pollChunking(response.job_id);
+      if (result.collection_name && result.collection_name !== response.collection_name) {
+        throw new Error('Indexed collection does not match the upload collection.');
+      }
 
       setCollectionName(response.collection_name);
+      setChunkingProgress({
+        stage: 'completed',
+        pages_processed: result.pages_processed,
+        total_pages: result.total_pages,
+        percentage: Number.isFinite(result.total_pages) && result.total_pages === result.pages_processed ? 100 : null,
+        total_chunks: result.chunks,
+        indexed_chunks: result.chunks,
+      });
+      setUploadStatus('ready');
     } catch (err) {
+      setUploadStatus('failed');
       setError(
         err.response?.data?.detail ||
         err.message ||
@@ -98,60 +141,96 @@ export function useAssessmentGenerator() {
 
       throw err;
     } finally {
+      uploadRequestRef.current = false;
       setIsProcessingFile(false);
     }
   };
 
-  const pollGeneration = (jobId, chapterNameSnap, generationSettingsSnap) => {
-    const iv = setInterval(async () => {
+  const pollGeneration = async (jobId, chapterNameSnap, generationSettingsSnap) => {
+    activeGenerationJobRef.current = jobId;
+    setGenerationJobId(jobId);
+    setGenerationStatus('queued');
+    let attempts = 0;
+    while (activeGenerationJobRef.current === jobId && attempts < 450) {
       try {
         const s = await pollJobStatus(jobId);
+        if (activeGenerationJobRef.current !== jobId) return;
+        if (!s || typeof s.status !== 'string') throw new Error('The generation status response was invalid.');
         if (s.status === 'finished') {
-          clearInterval(iv);
-          if (s.result) {
+          activeGenerationJobRef.current = null;
+          if (s.result && typeof s.result === 'object' && (Array.isArray(s.result.mcqs) || Array.isArray(s.result.subjective_questions))) {
             setAssessmentData(s.result);
             setAppState('RESULTS');
-            // ── Persist to DB in the background ──
-            try {
-              const token = getToken();
-              if (token) {
+            setGenerationStatus('finished');
+            const token = getToken();
+            if (token && !savedGenerationJobsRef.current.has(jobId)) {
+              savedGenerationJobsRef.current.add(jobId);
+              setSaveStatus('saving');
+              try {
                 await saveAssessment(token, {
                   chapter_name: chapterNameSnap,
                   bloom_factors: generationSettingsSnap,
                   content_json: s.result,
                 });
+                setSaveStatus('saved');
+              } catch (saveErr) {
+                console.warn('Could not save assessment to history:', saveErr);
+                setSaveStatus('failed');
               }
-            } catch (saveErr) {
-              console.warn('Could not save assessment to history:', saveErr);
             }
           } else {
             setError('Generation finished but returned no data.');
+            setGenerationStatus('failed');
             setAppState('ERROR');
           }
+          generationRequestRef.current = false;
+          return;
         } else if (s.status === 'failed') {
-          clearInterval(iv);
+          activeGenerationJobRef.current = null;
+          generationRequestRef.current = false;
+          setGenerationStatus('failed');
           setError(`Generation failed: ${s.error}`);
           setAppState('ERROR');
+          return;
+        } else {
+          setGenerationStatus(s.status);
         }
-      } catch {
-        clearInterval(iv);
-        setError('Network error while polling.');
+      } catch (pollError) {
+        activeGenerationJobRef.current = null;
+        generationRequestRef.current = false;
+        setGenerationStatus('failed');
+        setError(pollError.message || 'Network error while polling.');
         setAppState('ERROR');
+        return;
       }
-    }, 2000);
+      attempts += 1;
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+    if (activeGenerationJobRef.current === jobId) {
+      activeGenerationJobRef.current = null;
+      generationRequestRef.current = false;
+      setGenerationStatus('failed');
+      setError('Generation took longer than expected. You can try again.');
+      setAppState('ERROR');
+    }
   };
 
   const handleGenerate = async (e) => {
     e.preventDefault();
 
-    if (
+    if (generationRequestRef.current || appState === 'GENERATING' ||
       !chapterName.trim() ||
       !collectionName ||
       isProcessingFile ||
-      !countsMatch
+      !countsMatch ||
+      mcqCount < 0 || subjectiveCount < 0 || totalQuestions <= 0
     ) return;
 
     try {
+      generationRequestRef.current = true;
+      setError(null);
+      setSaveStatus('idle');
+      setGenerationStatus('starting');
       setAppState('GENERATING');
       setLoadingMessage('Crafting your assessment with AI…');
 
@@ -170,7 +249,8 @@ export function useAssessmentGenerator() {
       });
 
       if (response.status === 'queued') {
-        pollGeneration(
+        if (!response.job_id) throw new Error('Generation response did not include a job identifier.');
+        void pollGeneration(
           response.job_id,
           chapterName.trim(),
           generationSettings,
@@ -179,15 +259,21 @@ export function useAssessmentGenerator() {
         throw new Error('Generation failed to queue.');
       }
     } catch (err) {
+      generationRequestRef.current = false;
+      setGenerationStatus('failed');
       setError(err.message || 'Failed to start generation.');
       setAppState('ERROR');
     }
   };
 
   const handleRegenerate = async () => {
-    if (!collectionName || !countsMatch) return;
+    if (generationRequestRef.current || appState === 'GENERATING' || !collectionName || !countsMatch) return;
 
     try {
+      generationRequestRef.current = true;
+      setError(null);
+      setSaveStatus('idle');
+      setGenerationStatus('starting');
       setAssessmentData(null);
       setAppState('GENERATING');
       setLoadingMessage(
@@ -211,7 +297,8 @@ export function useAssessmentGenerator() {
       });
 
       if (response.status === 'queued') {
-        pollGeneration(
+        if (!response.job_id) throw new Error('Generation response did not include a job identifier.');
+        void pollGeneration(
           response.job_id,
           query,
           generationSettings,
@@ -220,6 +307,8 @@ export function useAssessmentGenerator() {
         throw new Error('Generation failed to queue.');
       }
     } catch (err) {
+      generationRequestRef.current = false;
+      setGenerationStatus('failed');
       setError(err.message || 'Failed to start regeneration.');
       setAppState('ERROR');
     }
@@ -233,6 +322,16 @@ export function useAssessmentGenerator() {
     setAssessmentData(null);
     setError(null);
     setIsProcessingFile(false);
+    setSelectedFiles([]);
+    setUploadStatus('idle');
+    setChunkingJobId(null);
+    setChunkingProgress(null);
+    setGenerationJobId(null);
+    setGenerationStatus('idle');
+    setSaveStatus('idle');
+    activeGenerationJobRef.current = null;
+    generationRequestRef.current = false;
+    uploadRequestRef.current = false;
     setMcqCount(DEFAULT_MCQ_COUNT);
     setSubjectiveCount(0);
   };
@@ -252,6 +351,14 @@ export function useAssessmentGenerator() {
     error,
     loadingMessage,
     isProcessingFile,
+    selectedFiles,
+    uploadStatus,
+    chunkingJobId,
+    chunkingProgress,
+    generationJobId,
+    generationStatus,
+    saveStatus,
+    setSelectedFiles,
     adjustLevel,
     adjustQuestionCount,
     handleFilesChange,

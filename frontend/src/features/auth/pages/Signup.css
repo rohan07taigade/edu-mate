@@ -7,6 +7,13 @@
     radial-gradient(ellipse at 78% 80%, rgba(79, 78, 188, 0.12), transparent 32rem),
     linear-gradient(135deg, #080812 0%, #0c0b1c 52%, #0a0a17 100%) !important;
 }
+html.light .signup-auth-layout {
+  background:
+    radial-gradient(ellipse at 21% 20%, rgba(112, 69, 216, .10), transparent 34rem),
+    radial-gradient(ellipse at 78% 80%, rgba(85, 88, 216, .08), transparent 32rem),
+    linear-gradient(135deg, #f8f7fc 0%, #f2f1f9 52%, #f6f5fb 100%) !important;
+}
+html.light .signup-auth-layout::before { background-image: linear-gradient(rgba(54, 43, 89, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(54, 43, 89, .025) 1px, transparent 1px); }
 .signup-auth-layout::before {
   position: absolute;
   z-index: 0;
@@ -118,3 +125,39 @@
 @media (prefers-reduced-motion: reduce) {
   .signup-auth-layout *, .signup-auth-layout *::before, .signup-auth-layout *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Semantic light surfaces for the public sign-up experience. */
+html.light .signup-auth-layout .auth-home-link { border-color: #d7d3e5; background: rgba(255,255,255,.74); color: #4f4b61; }
+html.light .signup-auth-layout .auth-home-link:hover { border-color: #b9add7; background: #fff; color: #211d33; }
+html.light .signup-story .login-story-kicker, html.light .signup-eyebrow { color: #6843c4; }
+html.light .signup-story .login-story-kicker svg { color: #7045d8; }
+html.light .signup-story .login-story h2, html.light .signup-heading h1, html.light .signup-success h1 { color: #211d33; }
+html.light .signup-story .login-story > p, html.light .signup-heading p, html.light .signup-success p { color: #55546a; }
+html.light .signup-story .login-story-document { border-color: #d7d3e5; background: linear-gradient(125deg, #fff, #f7f5fc); box-shadow: 0 16px 36px rgba(36,27,68,.09); }
+html.light .signup-story .story-document-top, html.light .signup-story .story-document-top b { color: #343047; }
+html.light .signup-story .story-document-top small, html.light .signup-story .login-story-caption { color: #5f5b70; }
+html.light .signup-story .story-document-top > svg { color: #7045d8; }
+html.light .signup-story .story-file-icon { border-color: #dedbed; background: #f0ecfa; color: #7045d8; }
+html.light .signup-story .story-document-tags span { border-color: #d7d3e5; background: #f5f2fb; color: #51456f; }
+html.light .signup-card { border-color: #d7d3e5; background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(249,248,253,.98)); box-shadow: 0 24px 65px rgba(36,27,68,.12); }
+html.light .signup-field label { color: #343047; }
+html.light .signup-input { border-color: #d1ccdf; background: #fff; color: #211d33; }
+html.light .signup-input::placeholder { color: #767287; }
+html.light .signup-input:hover { border-color: #a99bc9; }
+html.light .signup-input:focus { border-color: #7045d8; background: #fff; }
+html.light .signup-input-icon { color: #6a667c; }
+html.light .signup-input-wrap:focus-within .signup-input-icon { color: #7045d8; }
+html.light .signup-password-toggle { color: #5f5b70; }
+html.light .signup-password-toggle:hover { background: #f0ecfa; color: #4f2cac; }
+html.light .signup-signin { border-color: #dedbed; color: #55546a; }
+html.light .signup-signin-link { color: #5834b5 !important; }
+html.light .signup-signin-link:hover { color: #40258b !important; }
+html.light .signup-submit { background: linear-gradient(110deg, #7045d8, #5558d8); }
+html.light .signup-error { border-color: #e6b4bd; background: #fff1f3; color: #a32741; }
+html.light .signup-error p { color: #872136; }
+.signup-story .login-story h2 { font-size: var(--type-content-heading); line-height: 1.18; }
+.signup-story .login-story > p, .signup-heading p, .signup-success p { font-size: var(--type-body); line-height: var(--line-body); }
+.signup-heading h1, .signup-success h1 { font-size: var(--type-page-title); line-height: var(--line-heading); }
+.signup-field label { font-size: var(--type-support); }
+.signup-input, .signup-submit { font-size: var(--type-body); }
+.signup-eyebrow { font-size: var(--type-meta); }

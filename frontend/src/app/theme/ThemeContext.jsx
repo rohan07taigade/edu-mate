@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useLayoutEffect } from 'react';
 
 // Context is exported alongside its provider for the existing useTheme hook.
 // eslint-disable-next-line react-refresh/only-export-components
@@ -10,7 +10,7 @@ export function ThemeProvider({ children }) {
     return savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (theme === 'light') {
       root.classList.add('light');
