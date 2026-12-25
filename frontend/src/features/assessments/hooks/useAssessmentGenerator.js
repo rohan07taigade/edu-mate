@@ -9,6 +9,17 @@ import {
 } from '../api/assessmentsApi';
 import { BLOOMS_LEVELS, DEFAULT_BLOOMS, DEFAULT_MCQ_COUNT } from '../../../shared/constants/blooms';
 
+const waitForPoll = (milliseconds, signal) => new Promise(resolve => {
+  if (signal?.aborted) return resolve();
+  const finish = () => {
+    window.clearTimeout(timer);
+    signal?.removeEventListener('abort', finish);
+    resolve();
+  };
+  const timer = window.setTimeout(finish, milliseconds);
+  signal?.addEventListener('abort', finish, { once: true });
+});
+
 export function useAssessmentGenerator() {
   const [appState, setAppState] = useState('SETUP');
   const [collectionName, setCollectionName] = useState(null);
@@ -31,9 +42,18 @@ export function useAssessmentGenerator() {
   const uploadRequestRef = useRef(false);
   const activeGenerationJobRef = useRef(null);
   const savedGenerationJobsRef = useRef(new Set());
+  const mountedRef = useRef(false);
+  const uploadAbortRef = useRef(null);
+  const generationAbortRef = useRef(null);
 
-  useEffect(() => () => {
-    activeGenerationJobRef.current = null;
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeGenerationJobRef.current = null;
+      uploadAbortRef.current?.abort();
+      generationAbortRef.current?.abort();
+    };
   }, []);
 
   const { getToken } = useAuth();
@@ -83,11 +103,12 @@ export function useAssessmentGenerator() {
     setUploadStatus('idle');
   };
 
-  const pollChunking = async (jobId) => {
+  const pollChunking = async (jobId, token, signal) => {
     const maxAttempts = 300;
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const response = await pollChunkingStatus(jobId);
+    for (let attempt = 0; attempt < maxAttempts && !signal.aborted && mountedRef.current; attempt++) {
+      const response = await pollChunkingStatus(token, jobId, signal);
+      if (signal.aborted || !mountedRef.current) return null;
       if (!response || typeof response !== 'object') throw new Error('The indexing status response was invalid.');
       setChunkingProgress(response.progress || null);
 
@@ -107,7 +128,7 @@ export function useAssessmentGenerator() {
         throw new Error('Indexing job not found.');
       }
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await waitForPoll(2000, signal);
     }
 
     throw new Error('PDF indexing timed out.');
@@ -115,6 +136,9 @@ export function useAssessmentGenerator() {
 
   const handleFileUpload = async (files) => {
     if (uploadRequestRef.current || !Array.isArray(files) || files.length === 0) return;
+    uploadAbortRef.current?.abort();
+    const controller = new AbortController();
+    uploadAbortRef.current = controller;
     uploadRequestRef.current = true;
     setIsProcessingFile(true);
     setUploadStatus('uploading');
@@ -122,7 +146,9 @@ export function useAssessmentGenerator() {
     setError(null);
 
     try {
-      const response = await uploadFile(files);
+      const token = getToken();
+      const response = await uploadFile(token, files, controller.signal);
+      if (controller.signal.aborted || !mountedRef.current) return;
 
       if (response.status !== 'queued') {
         throw new Error('Upload failed to queue.');
@@ -133,7 +159,8 @@ export function useAssessmentGenerator() {
 
       setChunkingJobId(response.job_id);
       setUploadStatus('indexing');
-      const result = await pollChunking(response.job_id);
+      const result = await pollChunking(response.job_id, token, controller.signal);
+      if (!result || controller.signal.aborted || !mountedRef.current) return;
       if (result.collection_name && result.collection_name !== response.collection_name) {
         throw new Error('Indexed collection does not match the upload collection.');
       }
@@ -149,6 +176,7 @@ export function useAssessmentGenerator() {
       });
       setUploadStatus('ready');
     } catch (err) {
+      if (controller.signal.aborted || !mountedRef.current) return;
       setUploadStatus('failed');
       setError(
         err.response?.data?.detail ||
@@ -159,22 +187,26 @@ export function useAssessmentGenerator() {
       throw err;
     } finally {
       uploadRequestRef.current = false;
-      setIsProcessingFile(false);
+      if (uploadAbortRef.current === controller) uploadAbortRef.current = null;
+      if (mountedRef.current) setIsProcessingFile(false);
     }
   };
 
-  const pollGeneration = async (jobId, chapterNameSnap, generationSettingsSnap) => {
+  const pollGeneration = async (jobId, chapterNameSnap, generationSettingsSnap, controller) => {
     activeGenerationJobRef.current = jobId;
-    setGenerationJobId(jobId);
-    setGenerationStatus('queued');
+    if (mountedRef.current) {
+      setGenerationJobId(jobId);
+      setGenerationStatus('queued');
+    }
     let attempts = 0;
-    while (activeGenerationJobRef.current === jobId && attempts < 450) {
+    while (activeGenerationJobRef.current === jobId && attempts < 450 && !controller.signal.aborted && mountedRef.current) {
       try {
-        const s = await pollJobStatus(jobId);
-        if (activeGenerationJobRef.current !== jobId) return;
+        const s = await pollJobStatus(getToken(), jobId, controller.signal);
+        if (activeGenerationJobRef.current !== jobId || controller.signal.aborted || !mountedRef.current) return;
         if (!s || typeof s.status !== 'string') throw new Error('The generation status response was invalid.');
         if (s.status === 'finished') {
           activeGenerationJobRef.current = null;
+          if (generationAbortRef.current === controller) generationAbortRef.current = null;
           if (s.result && typeof s.result === 'object' && (Array.isArray(s.result.mcqs) || Array.isArray(s.result.subjective_questions))) {
             setAssessmentData(s.result);
             setAppState('RESULTS');
@@ -189,10 +221,12 @@ export function useAssessmentGenerator() {
                   bloom_factors: generationSettingsSnap,
                   content_json: s.result,
                 });
-                setSaveStatus('saved');
+                if (mountedRef.current) setSaveStatus('saved');
               } catch (saveErr) {
-                console.warn('Could not save assessment to history:', saveErr);
-                setSaveStatus('failed');
+                if (mountedRef.current) {
+                  console.warn('Could not save assessment to history:', saveErr);
+                  setSaveStatus('failed');
+                }
               }
             }
           } else {
@@ -204,6 +238,7 @@ export function useAssessmentGenerator() {
           return;
         } else if (s.status === 'failed') {
           activeGenerationJobRef.current = null;
+          if (generationAbortRef.current === controller) generationAbortRef.current = null;
           generationRequestRef.current = false;
           setGenerationStatus('failed');
           setError(`Generation failed: ${s.error}`);
@@ -213,7 +248,9 @@ export function useAssessmentGenerator() {
           setGenerationStatus(s.status);
         }
       } catch (pollError) {
+        if (controller.signal.aborted || !mountedRef.current) return;
         activeGenerationJobRef.current = null;
+        if (generationAbortRef.current === controller) generationAbortRef.current = null;
         generationRequestRef.current = false;
         setGenerationStatus('failed');
         setError(pollError.message || 'Network error while polling.');
@@ -221,10 +258,11 @@ export function useAssessmentGenerator() {
         return;
       }
       attempts += 1;
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await waitForPoll(2000, controller.signal);
     }
-    if (activeGenerationJobRef.current === jobId) {
+    if (activeGenerationJobRef.current === jobId && !controller.signal.aborted && mountedRef.current) {
       activeGenerationJobRef.current = null;
+      if (generationAbortRef.current === controller) generationAbortRef.current = null;
       generationRequestRef.current = false;
       setGenerationStatus('failed');
       setError('Generation took longer than expected. You can try again.');
@@ -238,11 +276,14 @@ export function useAssessmentGenerator() {
     if (generationRequestRef.current || appState === 'GENERATING' ||
       !chapterName.trim() ||
       !collectionName ||
+      !chunkingJobId ||
       isProcessingFile ||
       !countsMatch ||
       mcqCount < 0 || subjectiveCount < 0 || totalQuestions <= 0
     ) return;
 
+    const controller = new AbortController();
+    generationAbortRef.current = controller;
     try {
       generationRequestRef.current = true;
       setError(null);
@@ -258,12 +299,16 @@ export function useAssessmentGenerator() {
       };
 
       const response = await generateMixedAssessment({
+        token: getToken(),
+        sourceJobId: chunkingJobId,
         query: chapterName.trim(),
         collectionName,
         mcqCount,
         subjectiveCount,
         blooms: { ...bloomsLevels },
+        signal: controller.signal,
       });
+      if (controller.signal.aborted || !mountedRef.current) return;
 
       if (response.status === 'queued') {
         if (!response.job_id) throw new Error('Generation response did not include a job identifier.');
@@ -271,11 +316,14 @@ export function useAssessmentGenerator() {
           response.job_id,
           chapterName.trim(),
           generationSettings,
+          controller,
         );
       } else {
         throw new Error('Generation failed to queue.');
       }
     } catch (err) {
+      if (controller.signal.aborted || !mountedRef.current) return;
+      if (generationAbortRef.current === controller) generationAbortRef.current = null;
       generationRequestRef.current = false;
       setGenerationStatus('failed');
       setError(err.message || 'Failed to start generation.');
@@ -284,8 +332,10 @@ export function useAssessmentGenerator() {
   };
 
   const handleRegenerate = async () => {
-    if (generationRequestRef.current || appState === 'GENERATING' || !collectionName || !countsMatch) return;
+    if (generationRequestRef.current || appState === 'GENERATING' || !collectionName || !chunkingJobId || !countsMatch) return;
 
+    const controller = new AbortController();
+    generationAbortRef.current = controller;
     try {
       generationRequestRef.current = true;
       setError(null);
@@ -306,12 +356,16 @@ export function useAssessmentGenerator() {
       };
 
       const response = await generateMixedAssessment({
+        token: getToken(),
+        sourceJobId: chunkingJobId,
         query,
         collectionName,
         mcqCount,
         subjectiveCount,
         blooms: { ...bloomsLevels },
+        signal: controller.signal,
       });
+      if (controller.signal.aborted || !mountedRef.current) return;
 
       if (response.status === 'queued') {
         if (!response.job_id) throw new Error('Generation response did not include a job identifier.');
@@ -319,11 +373,14 @@ export function useAssessmentGenerator() {
           response.job_id,
           query,
           generationSettings,
+          controller,
         );
       } else {
         throw new Error('Generation failed to queue.');
       }
     } catch (err) {
+      if (controller.signal.aborted || !mountedRef.current) return;
+      if (generationAbortRef.current === controller) generationAbortRef.current = null;
       generationRequestRef.current = false;
       setGenerationStatus('failed');
       setError(err.message || 'Failed to start regeneration.');
@@ -332,6 +389,10 @@ export function useAssessmentGenerator() {
   };
 
   const resetAssessment = () => {
+    uploadAbortRef.current?.abort();
+    generationAbortRef.current?.abort();
+    uploadAbortRef.current = null;
+    generationAbortRef.current = null;
     setAppState('SETUP');
     setCollectionName(null);
     setChapterName('');

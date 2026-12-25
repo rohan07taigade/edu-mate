@@ -300,18 +300,62 @@ html.light .faq-toggle { border-color: #d1ccdf; color: #5834b5; }
 html.light .faq-answer-wrap p { color: #4f4b61; }
 html.light .landing-cta-section { border-color: #cfc7e4; background: linear-gradient(112deg, #eeeafa, #f6f5fc 56%, #eeeffa); box-shadow: 0 20px 48px rgba(36,27,68,.09); }
 html.light .cta-signin, html.light .cta-signin span { color: #514b66 !important; }
-html.light .landing-footer { border-color: #d7d3e5; background: #eeedf5; }
+html.light .landing-footer { border-color: #302a49; background: #080812; }
+html.light .landing-footer .landing-brand { color: #f8fafc !important; }
 html.light .footer-brand-block p, html.light .footer-links-group a, html.light .footer-bottom a,
-html.light .footer-bottom { color: #55546a; }
-html.light .footer-heading { color: #211d33; }
-html.light .footer-bottom { border-color: #d7d3e5; }
-html.light .footer-links-group a:hover, html.light .footer-bottom a:hover { color: #5834b5; }
+html.light .footer-bottom { color: #c0bdcf; }
+html.light .footer-heading { color: #f1eef8; }
+html.light .footer-bottom { border-color: rgba(154, 141, 190, 0.2); }
+html.light .footer-links-group a:hover, html.light .footer-bottom a:hover { color: #e0d4ff; }
 html.light .landing-hero h1 span { background-image: linear-gradient(105deg, #7045d8 0%, #6843c4 52%, #5558d8 100%); }
 html.light .hero-proofline > span { color: #087f5b; }
 html.light .hero-paper-icon, html.light .hero-answer-key { color: #087f5b; }
 html.light .hero-bottom-link, html.light .hero-illustration-caption { color: #55546a !important; }
 html.light .mobile-nav-actions { border-color: #d7d3e5; }
 html.light .landing-theme-toggle { border-color: #d1ccdf; background: #fff; color: #4f3a8f; }
+
+/* Keep light-mode scenario cards distinct and give their secondary labels enough contrast. */
+html.light .usecase-tabs button { border-color: #d5d0e2; background: #fff; color: #3e394f; box-shadow: 0 8px 22px rgba(36, 27, 68, .055); }
+html.light .usecase-tabs button:hover { border-color: #9d88d2; background: #faf9fd; }
+html.light .usecase-tabs button[aria-selected="true"] { border-color: #8062cb; background: linear-gradient(145deg, #eeeafa, #f8f7fc); color: #2f2550; box-shadow: inset 0 0 0 1px rgba(112, 69, 216, .09), 0 10px 26px rgba(36, 27, 68, .09); }
+html.light .usecase-tabs button > svg:first-child, html.light .usecase-tabs button > svg:last-child { color: #6545b3; }
+html.light .usecase-panel { border-color: #d5d0e2; background: radial-gradient(ellipse at top left, rgba(112, 69, 216, .055), transparent 60%), #fff; box-shadow: 0 13px 34px rgba(36, 27, 68, .07); }
+html.light .usecase-panel .section-kicker { color: #5b42a0; }
+html.light .usecase-panel > p { color: #4f4b61; }
+html.light .usecase-panel > .usecase-support { color: #4f4b61; }
+html.light .usecase-capabilities { border-top-color: #dedbed; color: #514d62; }
+html.light .usecase-capabilities b { color: #3e315f; }
+html.light .usecase-icon { border-color: #d9d1ed; background: #f0ecfa; color: #5d3abd; }
+
+/* Supporting text, small labels and interactive states stay readable on pale surfaces. */
+html.light .landing-page .hero-kicker { color: #51476a; }
+html.light .landing-page .hero-proofline { color: #55546a; }
+html.light .landing-page .hero-proofline > span { border-color: #a9d8c4; }
+html.light .landing-page .feature-index, html.light .landing-page .capability-number,
+html.light .landing-page .feature-details-heading > span:last-child { color: #5b4b80; }
+html.light .landing-page .feature-payoff { color: #51456f; }
+html.light .landing-page .workflow-stage-label, html.light .landing-page .workflow-stage-number { color: #5b42a0; }
+html.light .landing-page .workflow-stage-note { color: #4f456a; }
+html.light .landing-page .footer-brand-block p { color: #c0bdcf; }
+html.light .landing-page .footer-links-group a:focus-visible, html.light .landing-page .footer-bottom a:focus-visible { outline-color: #c4b5fd; }
+
+/* Light FAQ accordion: distinct cards, clear active state, and generous targets. */
+html.light .faq-list { display: grid; gap: 10px; border: 0; }
+html.light .faq-item { overflow: hidden; border: 1px solid #d8d3e5; border-radius: 13px; background: #fff; box-shadow: 0 5px 16px rgba(36, 27, 68, .045); transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+html.light .faq-item:hover { border-color: #b7a8d9; box-shadow: 0 8px 22px rgba(54, 38, 105, .075); }
+html.light .faq-item.is-open { border-color: #987bd4; background: linear-gradient(145deg, #fff, #fbfaff); box-shadow: 0 10px 25px rgba(75, 51, 139, .095); }
+html.light .faq-item h3 button { min-height: 64px; gap: 14px; padding: 14px 17px; color: #29243b; font-weight: 620; }
+html.light .faq-item h3 button:hover, html.light .faq-item.is-open h3 button { color: #54349e; }
+html.light .faq-item h3 button:focus-visible { outline: 2px solid #7045d8; outline-offset: -4px; border-radius: 12px; }
+html.light .faq-toggle { width: 32px; height: 32px; border-color: #d9d0ed; background: #f6f3fc; color: #5b3db0; font-size: 1.2rem; font-weight: 500; }
+html.light .faq-item.is-open .faq-toggle { border-color: #8060c5; background: #eee9fa; color: #4f2cac; }
+html.light .faq-answer-wrap p { max-width: none; margin: 0; padding: 0 60px 17px 17px; color: #514d62; font-size: var(--type-support); line-height: 1.65; }
+@media (max-width: 640px) {
+  html.light .faq-list { gap: 8px; }
+  html.light .faq-item h3 button { min-height: 58px; padding: 12px; font-size: var(--type-support); }
+  html.light .faq-answer-wrap p { padding: 0 48px 14px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html.light .faq-item { transition: none; } }
 
 /* Shared type scale for landing content; the small document illustration keeps its compact labels. */
 .landing-page .landing-hero h1 { font-size: var(--type-display); line-height: 1.08; letter-spacing: -.055em; }

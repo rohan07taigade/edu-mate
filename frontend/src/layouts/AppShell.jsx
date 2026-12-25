@@ -1,8 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '../app/theme/useTheme';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { useAssessmentGenerator } from '../features/assessments/hooks/useAssessmentGenerator';
 import BloomsGuidePage from '../pages/BloomsGuidePage';
@@ -18,12 +16,22 @@ import DashboardHomePage from '../features/assessments/pages/DashboardHomePage';
 import Sidebar from './Sidebar';
 
 export default function AppShell() {
-  const { theme, toggleTheme } = useTheme();
   const { getToken } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const mainRef = useRef(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('edu_sidebar_collapsed') === 'true');
   const activeNav = ({ '/': 'dashboard', '/create-assessment': 'create', '/history': 'history', '/bank': 'bank', '/templates': 'templates', '/resources/blooms-taxonomy': 'blooms', '/help': 'help', '/settings': 'settings' })[location.pathname] || 'dashboard';
   const pageTitles = { dashboard: 'Dashboard', create: 'Create New Assessment', history: 'My Assessments', bank: 'Question Bank', templates: 'Templates', blooms: "Bloom's Taxonomy Guide", help: 'Help & Support', settings: 'Profile & Settings' };
+
+  useEffect(() => {
+    localStorage.setItem('edu_sidebar_collapsed', String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
+
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.key]);
 
   const {
     appState,
@@ -66,6 +74,7 @@ export default function AppShell() {
     return () => window.removeEventListener('beforeunload', warnBeforeExit);
   }, [appState, isProcessingFile, selectedFiles.length]);
 
+  const goDashboard = () => navigate('/');
   const resetApp = () => {
     resetAssessment();
     navigate('/');
@@ -84,29 +93,22 @@ export default function AppShell() {
       {/* ── Sidebar ── */}
       <Sidebar
         activeNav={activeNav}
-        onReset={resetApp}
+        onReset={goDashboard}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed(value => !value)}
       />
 
       {/* ── Main content ── */}
-      <main className="app-shell-main ml-[250px] flex-1 min-h-screen overflow-y-auto">
+      <main ref={mainRef} className={`app-shell-main flex-1 min-h-screen overflow-y-auto${sidebarCollapsed ? ' sidebar-is-collapsed' : ''}`} style={{ '--sidebar-width': `${sidebarCollapsed ? 76 : 250}px`, marginLeft: sidebarCollapsed ? 76 : 250 }}>
 
         {/* Ambient glow blobs */}
-        <div className="fixed top-0 left-[250px] right-0 h-screen pointer-events-none overflow-hidden -z-0">
+        <div className="app-shell-ambient fixed top-0 right-0 h-screen pointer-events-none overflow-hidden -z-0">
           <div className="absolute top-[-20%] right-[10%] w-[500px] h-[500px] rounded-full glow-primary blur-[120px]" />
           <div className="absolute bottom-[-10%] left-[5%] w-[400px] h-[400px] rounded-full glow-secondary blur-[100px]" />
         </div>
 
         <header className="app-header">
           <h1>{pageTitles[activeNav]}</h1>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            className="glass h-10 w-10 rounded-xl flex items-center justify-center border border-[var(--border-glass)] hover:scale-[1.02] transition"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
         </header>
 
         <div className="relative z-10 px-8 py-8 max-w-5xl mx-auto">

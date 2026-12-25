@@ -2,7 +2,7 @@ import axios from 'axios';
 import { API_BASE_URL, authHeaders } from '../../../shared/lib/apiClient';
 
 // ─── File upload & chunking ────────────────────────────────────────────────────
-export const uploadFile = async (files) => {
+export const uploadFile = async (token, files, signal) => {
   const formData = new FormData();
 
   for (const file of files) {
@@ -11,15 +11,18 @@ export const uploadFile = async (files) => {
 
   const response = await axios.post(
     `${API_BASE_URL}/chunking`,
-    formData
+    formData,
+    { headers: authHeaders(token), signal }
   );
 
   return response.data;
 };
 
-export const pollChunkingStatus = async (jobId) => {
+export const pollChunkingStatus = async (token, jobId, signal) => {
   const response = await axios.get(`${API_BASE_URL}/chunking/status`, {
     params: { job_id: jobId },
+    headers: authHeaders(token),
+    signal,
   });
   return response.data;
 };
@@ -37,29 +40,36 @@ export const generateAssessment = async (query, collectionName, bloomsRequiremen
 };
 
 export const generateMixedAssessment = async ({
+  token,
+  sourceJobId,
   query,
   collectionName,
   mcqCount,
   subjectiveCount,
   blooms,
+  signal,
 }) => {
   const response = await axios.post(
     `${API_BASE_URL}/generate`,
     {
       query,
       collection_name: collectionName,
+      source_job_id: sourceJobId,
       mcq_count: mcqCount,
       subjective_count: subjectiveCount,
       blooms,
     },
+    { headers: authHeaders(token), signal },
   );
 
   return response.data;
 };
 
-export const pollJobStatus = async (jobId) => {
+export const pollJobStatus = async (token, jobId, signal) => {
   const response = await axios.get(`${API_BASE_URL}/job_status`, {
     params: { job_id: jobId },
+    headers: authHeaders(token),
+    signal,
   });
   return response.data;
 };

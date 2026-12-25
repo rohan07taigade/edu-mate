@@ -1,14 +1,16 @@
 import React from 'react';
+import { motion as Motion, useReducedMotion } from 'framer-motion';
 import {
-  BookOpen, LayoutDashboard, ChevronRight, Lightbulb, LogOut,
+  BookOpen, LayoutDashboard, ChevronLeft, ChevronRight, Lightbulb, LogOut,
   FilePlus2, ClipboardList, Library, Files, CircleHelp, UserRoundCog,
 } from 'lucide-react';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 
-export default function Sidebar({ activeNav, onReset }) {
-  const { logout, user } = useAuth();
+export default function Sidebar({ activeNav, onReset, collapsed = false, onToggleCollapsed }) {
+  const { logout } = useAuth();
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
   const groups = [
     { title: 'WORKSPACE', items: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/' },
@@ -24,14 +26,19 @@ export default function Sidebar({ activeNav, onReset }) {
   ];
 
   return (
-    <aside className="app-sidebar glass fixed left-0 top-0 h-dvh w-[250px] flex flex-col z-40 rounded-none" style={{ borderRight: '1px solid var(--border-glass)', borderLeft: 'none', borderTop: 'none', borderBottom: 'none' }}>
+    <Motion.aside className={`app-sidebar glass fixed left-0 top-0 h-dvh flex flex-col z-40 rounded-none${collapsed ? ' is-collapsed' : ''}`} animate={{ width: collapsed ? 76 : 250 }} transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeInOut' }} style={{ borderRight: '1px solid var(--border-glass)', borderLeft: 'none', borderTop: 'none', borderBottom: 'none' }}>
       {/* Logo */}
-      <button type="button" className="flex items-center gap-3 px-5 py-6 cursor-pointer select-none text-left" onClick={onReset} aria-label="EduMate Dashboard">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-900/50">
+      <div className="sidebar-brand-row">
+      <button type="button" className="sidebar-brand flex items-center gap-3 px-5 py-6 cursor-pointer select-none text-left" onClick={onReset} aria-label="EduMate Dashboard" title="EduMate Dashboard">
+        <div className="sidebar-brand-mark w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-900/50">
           <BookOpen className="w-5 h-5 text-white" />
         </div>
-        <span className="font-bold text-lg tracking-tight" style={{ color: 'var(--text-primary)' }}>EduMate</span>
+        <span className="sidebar-brand-label font-bold text-lg tracking-tight" style={{ color: 'var(--text-primary)' }}>EduMate</span>
       </button>
+      <button type="button" className="sidebar-collapse-toggle" onClick={onToggleCollapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+        {collapsed ? <ChevronRight size={17}/> : <ChevronLeft size={17}/>}
+      </button>
+      </div>
 
       {/* Nav links */}
       <nav className="sidebar-nav px-3 space-y-1 mt-2 flex-1" aria-label="Application navigation">
@@ -73,15 +80,15 @@ export default function Sidebar({ activeNav, onReset }) {
         </button>
         <button
           type="button"
-          title={`Sign out${user?.email ? ` (${user.email})` : ''}`}
+          title="Sign Out"
           aria-label="Sign Out"
           onClick={() => { logout(); navigate('/', { replace: true }); }}
-          className="nav-link w-full text-red-400/60 hover:text-red-400 hover:bg-red-500/10"
+          className="nav-link sidebar-signout w-full"
         >
           <LogOut className="w-4 h-4 flex-shrink-0" />
           <span>Sign Out</span>
         </button>
       </div>
-    </aside>
+    </Motion.aside>
   );
 }

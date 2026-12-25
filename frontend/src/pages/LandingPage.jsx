@@ -316,10 +316,11 @@ function LandingPage() {
               {faqItems.map((item, index) => {
                 const isOpen = openFaq === index;
                 const answerId = `faq-answer-${index + 1}`;
+                const questionId = `faq-question-${index + 1}`;
                 return (
                   <div className={`faq-item${isOpen ? ' is-open' : ''}`} key={item.question}>
-                    <h3><button type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => setOpenFaq(isOpen ? -1 : index)}><span>{item.question}</span><span className="faq-toggle" aria-hidden="true">{isOpen ? '−' : '+'}</span></button></h3>
-                    <Motion.div className="faq-answer-wrap" id={answerId} aria-hidden={!isOpen} initial={false} animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }} transition={{ duration: reducedMotion ? 0 : 0.22 }}><p>{item.answer}</p></Motion.div>
+                    <h3><button id={questionId} type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => setOpenFaq(isOpen ? -1 : index)}><span>{item.question}</span><span className="faq-toggle" aria-hidden="true">{isOpen ? '−' : '+'}</span></button></h3>
+                    <Motion.div className="faq-answer-wrap" id={answerId} role="region" aria-labelledby={questionId} aria-hidden={!isOpen} initial={false} animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }} transition={{ duration: reducedMotion ? 0 : 0.22, ease: 'easeInOut' }}><p>{item.answer}</p></Motion.div>
                   </div>
                 );
               })}

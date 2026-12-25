@@ -34,6 +34,7 @@ class BloomCounts(BaseModel):
 class GenerationRequest(BaseModel):
     query: str = Field(min_length=1)
     collection_name: str = Field(min_length=1)
+    source_job_id: str = Field(min_length=1)
 
     mcq_count: int = Field(default=0, ge=0)
     subjective_count: int = Field(default=0, ge=0)
