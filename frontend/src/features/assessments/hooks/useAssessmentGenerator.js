@@ -7,7 +7,7 @@ import {
   pollJobStatus,
   saveAssessment,
 } from '../api/assessmentsApi';
-import { DEFAULT_BLOOMS, DEFAULT_MCQ_COUNT } from '../../../shared/constants/blooms';
+import { BLOOMS_LEVELS, DEFAULT_BLOOMS, DEFAULT_MCQ_COUNT } from '../../../shared/constants/blooms';
 
 export function useAssessmentGenerator() {
   const [appState, setAppState] = useState('SETUP');
@@ -54,6 +54,23 @@ export function useAssessmentGenerator() {
     } else {
       setSubjectiveCount(previous => Math.max(0, previous + delta));
     }
+  };
+
+  const applyAssessmentTemplate = template => {
+    if (uploadRequestRef.current || generationRequestRef.current || isProcessingFile || appState === 'GENERATING') return false;
+    if (!template || !Number.isInteger(template.mcqCount) || !Number.isInteger(template.subjectiveCount)) return false;
+    const total = template.mcqCount + template.subjectiveCount;
+    const allocation = template.bloomAllocation;
+    if (template.mcqCount < 0 || template.subjectiveCount < 0 || total <= 0 || template.totalQuestions !== total || !allocation) return false;
+    if (BLOOMS_LEVELS.some(({ key }) => !Number.isInteger(allocation[key]) || allocation[key] < 0)) return false;
+    if (BLOOMS_LEVELS.reduce((sum, { key }) => sum + allocation[key], 0) !== total) return false;
+
+    setMcqCount(template.mcqCount);
+    setSubjectiveCount(template.subjectiveCount);
+    setBloomsLevels(Object.fromEntries(BLOOMS_LEVELS.map(({ key }) => [key, allocation[key]])));
+    setError(null);
+    setAppState('SETUP');
+    return true;
   };
 
   const handleFilesChange = (files) => {
@@ -361,6 +378,7 @@ export function useAssessmentGenerator() {
     setSelectedFiles,
     adjustLevel,
     adjustQuestionCount,
+    applyAssessmentTemplate,
     handleFilesChange,
     handleFileUpload,
     handleGenerate,

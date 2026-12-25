@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CalendarDays, ClipboardList, Download, Eye, FileText, History, Loader2, RotateCcw, X } from 'lucide-react';
 import { fetchAssessmentHistory, fetchAssessmentDetail } from '../api/historyApi';
 import AssessmentView from '../../assessments/components/AssessmentView';
@@ -27,6 +27,8 @@ function HistorySkeleton() {
 }
 
 export default function HistoryPage({ token }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -37,6 +39,7 @@ export default function HistoryPage({ token }) {
   const [downloadingId, setDownloadingId] = useState(null);
   const [actionMessage, setActionMessage] = useState('');
   const detailRequestRef = useRef(0);
+  const routedAssessmentRef = useRef(null);
 
   const loadHistory = useCallback(async () => {
     setLoading(true);
@@ -56,7 +59,7 @@ export default function HistoryPage({ token }) {
 
   useEffect(() => { void loadHistory(); }, [loadHistory]);
 
-  const handleView = async id => {
+  const handleView = useCallback(async id => {
     const requestId = ++detailRequestRef.current;
     setSelectedId(id);
     setModalData(null);
@@ -73,7 +76,16 @@ export default function HistoryPage({ token }) {
     } finally {
       if (detailRequestRef.current === requestId) setModalLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    const id = Number(location.state?.openAssessmentId);
+    if (!Number.isInteger(id) || id < 1) return;
+    if (routedAssessmentRef.current === id) return;
+    routedAssessmentRef.current = id;
+    void handleView(id);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [handleView, location.pathname, location.state, navigate]);
 
   const closeDetail = useCallback(() => { detailRequestRef.current += 1; setSelectedId(null); setModalData(null); setDetailError(null); setModalLoading(false); }, []);
 

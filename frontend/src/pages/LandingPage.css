@@ -10,7 +10,7 @@
   --landing-muted: #a1a1b5;
   --landing-border: #302a49;
   min-height: 100vh;
-  overflow: clip;
+  overflow-x: clip;
   color: var(--landing-text);
   background:
     radial-gradient(ellipse at 50% -14rem, rgba(100, 70, 171, 0.18), transparent 45rem),
@@ -36,23 +36,6 @@ html.light .landing-page {
 
 /* Header and links */
 .landing-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(167, 139, 250, 0.11); background: rgba(8, 8, 18, 0.84); backdrop-filter: blur(20px); }
-html.light .landing-header { border-bottom-color: var(--landing-border); background: rgba(248, 247, 252, .9); }
-html.light .landing-brand { color: #211d33 !important; }
-html.light .landing-brand .brand-mark { border-color: #6d4ac8; background: linear-gradient(145deg, #7045d8, #5558d8); color: #fff; box-shadow: 0 5px 14px rgba(83,61,145,.2); }
-html.light .landing-nav-links > a, html.light .nav-signin { color: #55546a; }
-html.light .landing-nav-links > a:hover, html.light .landing-nav-links > a[aria-current="location"], html.light .nav-signin:hover { color: #211d33; }
-html.light .landing-hero h1, html.light .landing-section h2, html.light .landing-section h3, html.light .workflow-header h2, html.light .faq-heading h2 { color: #211d33; }
-html.light .hero-copy > p, html.light .hero-proofline, html.light .section-intro > p, html.light .landing-section p, html.light .workflow-step p, html.light .faq-item p { color: #55546a; }
-html.light .hero-kicker, html.light .button-secondary { border-color: #d7d3e5; background: rgba(255,255,255,.75); color: #4d426a !important; }
-html.light .hero-kicker { color: #55447d; }
-html.light .hero-paper { border-color: #d7d3e5; background: linear-gradient(150deg, #fff, #f6f4fb); box-shadow: 0 20px 48px rgba(36,27,68,.12); }
-html.light .hero-source-paper h2, html.light .hero-question-paper h3 { color: #211d33; }
-html.light .hero-source-paper p, html.light .hero-choice, html.light .hero-paper-top, html.light .hero-paper-foot, html.light .hero-question-foot { color: #5f5b70; }
-html.light .landing-page article, html.light .use-case-card, html.light .feature-card, html.light .benefit-card, html.light .faq-item { border-color: #d7d3e5; background-color: rgba(255,255,255,.88); }
-html.light .landing-page article h3, html.light .landing-page article h4 { color: #211d33; }
-/* Keep semantic accent spans (kickers, indices and icon labels) intact in light mode. */
-html.light .landing-page article p { color: var(--landing-muted); }
-html.light .mobile-nav-actions { background: #f8f7fc; }
 .landing-nav { position: relative; display: flex; align-items: center; justify-content: space-between; width: min(1260px, calc(100% - 72px)); height: 80px; margin: 0 auto; }
 .landing-brand { display: inline-flex; align-items: center; gap: 12px; color: #fbfaff !important; font-size: 1.34rem; font-weight: 750; letter-spacing: -0.045em; white-space: nowrap; }
 .brand-mark { display: inline-grid; width: 43px; height: 43px; place-items: center; border: 1px solid rgba(196, 181, 253, 0.22); border-radius: 13px; background: linear-gradient(145deg, rgba(139, 92, 246, 0.31), rgba(99, 102, 241, 0.15)); color: #ded2ff; box-shadow: 0 7px 24px rgba(80, 53, 150, 0.2), inset 0 1px rgba(255, 255, 255, 0.06); }
@@ -269,7 +252,23 @@ html { scroll-behavior: smooth; }
   .usecase-tabs button { min-height: 70px; }
 }
 
-/* Keep the existing landing layout while adapting each surface to light mode. */
+/* One semantic light-theme layer covers each landing section and surface. */
+html.light .landing-header { border-bottom-color: var(--landing-border); background: rgba(248, 247, 252, .92); }
+html.light .landing-brand { color: var(--landing-text) !important; }
+html.light .landing-brand .brand-mark { border-color: #6d4ac8; background: linear-gradient(145deg, #7045d8, #5558d8); color: #fff; }
+html.light .landing-nav-links > a, html.light .nav-signin { color: var(--landing-muted); }
+html.light .landing-nav-links > a:hover, html.light .landing-nav-links > a[aria-current="location"], html.light .nav-signin:hover { color: var(--landing-text); }
+html.light .landing-hero h1, html.light .landing-section h2, html.light .landing-section h3, html.light .workflow-header h2, html.light .faq-heading h2 { color: var(--landing-text); }
+html.light .hero-copy > p, html.light .hero-proofline, html.light .section-intro > p, html.light .landing-section p, html.light .workflow-step p, html.light .faq-item p { color: var(--landing-muted); }
+html.light .hero-kicker, html.light .button-secondary { border-color: var(--landing-border); background: rgba(255,255,255,.82); color: #4d426a !important; }
+html.light .hero-paper { border-color: var(--landing-border); background: linear-gradient(150deg, #fff, #f6f4fb); }
+html.light .hero-source-paper h2, html.light .hero-question-paper h3 { color: var(--landing-text); }
+html.light .hero-source-paper p, html.light .hero-choice, html.light .hero-paper-top, html.light .hero-paper-foot, html.light .hero-question-foot { color: var(--landing-muted); }
+html.light .landing-page article, html.light .use-case-card, html.light .feature-card, html.light .benefit-card, html.light .faq-item { border-color: var(--landing-border); background-color: rgba(255,255,255,.88); }
+html.light .landing-page article h3, html.light .landing-page article h4 { color: var(--landing-text); }
+/* Keep semantic accent spans (kickers, indices and icon labels) intact in light mode. */
+html.light .landing-page article p { color: var(--landing-muted); }
+html.light .mobile-nav-actions { border-color: var(--landing-border); background: #f8f7fc; }
 html.light .landing-page .section-kicker, html.light .landing-page .feature-index,
 html.light .landing-page .workflow-stage-label, html.light .landing-page .workflow-stage-number { color: #5b42a0; }
 html.light .section-intro h2, html.light .workflow-header h2, html.light .benefit-editorial h2,
@@ -329,14 +328,9 @@ html.light .landing-theme-toggle { border-color: #d1ccdf; background: #fff; colo
 .landing-page .capability-row p, .landing-page .benefit-list p,
 .landing-page .faq-answer-wrap p, .landing-page .workflow-stage p { font-size: var(--type-support); line-height: var(--line-body); }
 .landing-page .faq-item h3 button { font-size: var(--type-body); line-height: 1.45; }
-html.light .landing-page .hero-kicker, html.light .landing-page .hero-ambient,
-html.light .landing-page .feature-generation::after { color: #5634ad; }
 html.light .landing-page .feature-generation, html.light .landing-page .feature-taxonomy,
 html.light .landing-page .feature-details-panel { border-color: #d2cde0; }
 html.light .landing-page .generation-doc, html.light .landing-page .generation-result { color: #5834b5; }
-html.light .landing-page .feature-generation-copy > p, html.light .landing-page .taxonomy-copy > p,
-html.light .landing-page .capability-row p, html.light .landing-page .workflow-stage p,
-html.light .landing-page .benefit-list p, html.light .landing-page .faq-answer-wrap p { color: #4e4b60; }
 html.light .landing-page .faq-item h3 button { color: #211d33; }
 html.light .landing-page .faq-item h3 button:hover { color: #5834b5; }
 html.light .landing-page .feature-icon svg, html.light .landing-page .capability-icon svg,

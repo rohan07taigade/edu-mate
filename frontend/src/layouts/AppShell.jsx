@@ -11,6 +11,7 @@ import AssessmentErrorBoundary from '../features/assessments/components/Assessme
 import HistoryPage from '../features/history/pages/HistoryPage';
 import AboutPage from '../pages/AboutPage';
 import QuestionBankPage from '../pages/QuestionBankPage';
+import TemplatesPage from '../pages/TemplatesPage';
 import SettingsPage from '../pages/SettingsPage';
 import DashboardHomePage from '../features/assessments/pages/DashboardHomePage';
 import Sidebar from './Sidebar';
@@ -49,6 +50,7 @@ export default function AppShell() {
     saveStatus,
     adjustLevel,
     adjustQuestionCount,
+    applyAssessmentTemplate,
     handleFilesChange,
     handleFileUpload,
     handleGenerate,
@@ -67,6 +69,13 @@ export default function AppShell() {
   const resetApp = () => {
     resetAssessment();
     navigate('/');
+  };
+
+  const handleUseTemplate = template => {
+    const applied = applyAssessmentTemplate(template);
+    if (!applied) return false;
+    navigate('/create-assessment');
+    return true;
   };
 
   return (
@@ -150,10 +159,14 @@ export default function AppShell() {
               <QuestionBankPage key="bank-page" />
             )}
 
+            {activeNav === 'templates' && (
+              <TemplatesPage key="templates-page" onUseTemplate={handleUseTemplate} isWorkflowBusy={isProcessingFile || appState === 'GENERATING'} />
+            )}
+
             {activeNav === 'settings' && (
               <SettingsPage key="settings-page" />
             )}
-            {['templates', 'help'].includes(activeNav) && <section className="glass p-8" key={activeNav}><h2>{pageTitles[activeNav]}</h2><p>This section is under development.</p></section>}
+            {activeNav === 'help' && <section className="glass p-8" key={activeNav}><h2>{pageTitles[activeNav]}</h2><p>This section is under development.</p></section>}
 
           </AnimatePresence>
         </div>
