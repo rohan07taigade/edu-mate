@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../app/theme/useTheme';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { useAssessmentGenerator } from '../features/assessments/hooks/useAssessmentGenerator';
-import BloomsGuideModal from '../features/assessments/components/BloomsGuideModal';
+import BloomsGuidePage from '../pages/BloomsGuidePage';
+import HelpPage from '../pages/HelpPage';
 import DashboardPage from '../features/assessments/pages/DashboardPage';
 import AssessmentErrorBoundary from '../features/assessments/components/AssessmentErrorBoundary';
 import HistoryPage from '../features/history/pages/HistoryPage';
@@ -19,11 +20,10 @@ import Sidebar from './Sidebar';
 export default function AppShell() {
   const { theme, toggleTheme } = useTheme();
   const { getToken } = useAuth();
-  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const activeNav = ({ '/': 'dashboard', '/create-assessment': 'create', '/history': 'history', '/bank': 'bank', '/templates': 'templates', '/resources/blooms-taxonomy': 'blooms', '/help': 'help', '/settings': 'settings' })[location.pathname] || 'dashboard';
-  const pageTitles = { dashboard: 'Dashboard', create: 'Create New Assessment', history: 'My Assessments', bank: 'Question Bank', templates: 'Templates', blooms: "Bloom's Taxonomy Guide", help: 'Help & Support', settings: 'Settings' };
+  const pageTitles = { dashboard: 'Dashboard', create: 'Create New Assessment', history: 'My Assessments', bank: 'Question Bank', templates: 'Templates', blooms: "Bloom's Taxonomy Guide", help: 'Help & Support', settings: 'Profile & Settings' };
 
   const {
     appState,
@@ -85,7 +85,6 @@ export default function AppShell() {
       <Sidebar
         activeNav={activeNav}
         onReset={resetApp}
-        onOpenGuide={() => setIsGuideOpen(true)}
       />
 
       {/* ── Main content ── */}
@@ -166,16 +165,13 @@ export default function AppShell() {
             {activeNav === 'settings' && (
               <SettingsPage key="settings-page" />
             )}
-            {activeNav === 'help' && <section className="glass p-8" key={activeNav}><h2>{pageTitles[activeNav]}</h2><p>This section is under development.</p></section>}
+            {activeNav === 'blooms' && <BloomsGuidePage key="blooms-page" />}
+            {activeNav === 'help' && <HelpPage key="help-page" />}
 
           </AnimatePresence>
         </div>
       </main>
 
-      {/* ── Bloom's Guide Modal ── */}
-      {isGuideOpen && (
-        <BloomsGuideModal onClose={() => setIsGuideOpen(false)} />
-      )}
     </div>
   );
 }

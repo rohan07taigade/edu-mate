@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  BookOpen, LayoutDashboard, History, Settings, ChevronRight, Lightbulb, LogOut,
-  FilePlus2, ClipboardList, Library, Files, CircleHelp, UserCircle,
+  BookOpen, LayoutDashboard, ChevronRight, Lightbulb, LogOut,
+  FilePlus2, ClipboardList, Library, Files, CircleHelp, UserRoundCog,
 } from 'lucide-react';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 
-export default function Sidebar({ activeNav, onReset, onOpenGuide }) {
+export default function Sidebar({ activeNav, onReset }) {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
   const groups = [
@@ -21,13 +21,10 @@ export default function Sidebar({ activeNav, onReset, onOpenGuide }) {
       { id: 'blooms', label: "Bloom's Taxonomy Guide", icon: Lightbulb, path: '/resources/blooms-taxonomy' },
       { id: 'help', label: 'Help & Support', icon: CircleHelp, path: '/help' },
     ] },
-    { title: 'ACCOUNT', items: [
-      { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
-    ] },
   ];
 
   return (
-    <aside className="app-sidebar glass fixed left-0 top-0 h-screen w-[250px] flex flex-col z-40 rounded-none" style={{ borderRight: '1px solid var(--border-glass)', borderLeft: 'none', borderTop: 'none', borderBottom: 'none' }}>
+    <aside className="app-sidebar glass fixed left-0 top-0 h-dvh w-[250px] flex flex-col z-40 rounded-none" style={{ borderRight: '1px solid var(--border-glass)', borderLeft: 'none', borderTop: 'none', borderBottom: 'none' }}>
       {/* Logo */}
       <button type="button" className="flex items-center gap-3 px-5 py-6 cursor-pointer select-none text-left" onClick={onReset} aria-label="EduMate Dashboard">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-900/50">
@@ -46,7 +43,7 @@ export default function Sidebar({ activeNav, onReset, onOpenGuide }) {
             title={label}
             aria-label={label}
             aria-current={activeNav === id ? 'page' : undefined}
-            onClick={() => id === 'blooms' ? onOpenGuide() : navigate(path)}
+            onClick={() => navigate(path)}
             className={`nav-link w-full ${activeNav === id ? 'active' : ''}`}
           >
             {React.createElement(icon, { className: 'w-4 h-4 flex-shrink-0' })}
@@ -59,10 +56,25 @@ export default function Sidebar({ activeNav, onReset, onOpenGuide }) {
         </section>)}
       </nav>
 
-      {/* Logout — pinned to bottom */}
+      {/* Account and sign out stay in the fixed footer while navigation scrolls. */}
       <div className="sidebar-account px-3 pb-5 pt-2">
-        <div className="sidebar-profile"><UserCircle className="w-5 h-5"/><span>{user?.name || user?.email || 'Educator'}</span></div>
+        <p className="sidebar-group-title">ACCOUNT</p>
         <button
+          type="button"
+          title="Profile & Settings"
+          aria-label="Profile & Settings"
+          aria-current={activeNav === 'settings' ? 'page' : undefined}
+          onClick={() => navigate('/settings')}
+          className={`nav-link w-full ${activeNav === 'settings' ? 'active' : ''}`}
+        >
+          <UserRoundCog className="w-4 h-4 flex-shrink-0" />
+          <span>Profile &amp; Settings</span>
+          {activeNav === 'settings' && <ChevronRight className="w-3.5 h-3.5 ml-auto" style={{ color: 'var(--text-muted)' }} />}
+        </button>
+        <button
+          type="button"
+          title={`Sign out${user?.email ? ` (${user.email})` : ''}`}
+          aria-label="Sign Out"
           onClick={() => { logout(); navigate('/', { replace: true }); }}
           className="nav-link w-full text-red-400/60 hover:text-red-400 hover:bg-red-500/10"
         >
