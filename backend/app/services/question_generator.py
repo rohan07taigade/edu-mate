@@ -7,6 +7,7 @@ from app.schemas.question_generation.mcq import MCQOutput
 from app.schemas.question_generation.subjective import SubjectiveOutput
 from app.services.prompts import build_mcq_prompt, build_subjective_prompt
 from langchain_openai import OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 load_dotenv()
 
 BLOOM_LEVELS = (
@@ -31,19 +32,18 @@ open_ai_client = OpenAI(
 # )
 
 # vector embeddings (must match the model used during chunking/indexing)
+def _embedding_model():
+    return OllamaEmbeddings(
+        model='nomic-embed-text',
+        # model='qwen3-embedding:0.6b',
+        base_url='http://localhost:11434',
+    )
+
 # def _embedding_model():
 #     return OllamaEmbeddings(
 #         model='nomic-embed-text',
-#         # model='qwen3-embedding:0.6b',
-#         base_url='http://localhost:11434',
+#         base_url='http://localhost:11435',
 #     )
-
-def _embedding_model():
-    return OpenAIEmbeddings(
-        model='Qwen3-Embedding-0.6B-GGUF:Q8_0',
-        base_url='http://localhost:8081/v1',
-        openai_api_key='sk-local',
-    )
 
 # def _embedding_model():
 #     return OpenAIEmbeddings(
