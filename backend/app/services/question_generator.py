@@ -21,16 +21,19 @@ BLOOM_LEVELS = (
 
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 
-# open_ai_client = OpenAI(
-#     api_key=GEMINI_API_KEY,
-#     base_url="https://generativelanguage.googleapis.com/v1beta/openai",
-# )
-
 open_ai_client = OpenAI(
-    base_url="http://127.0.0.1:8080/v1",
-    api_key="sk-local"
+    api_key=GEMINI_API_KEY,
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai",
 )
 
+# rohan pls uncomment this if you want to use ollama embeddings instead of openai embeddings
+# def _embedding_model():
+#     return OllamaEmbeddings(
+#         model='nomic-embed-text',
+#         base_url='http://localhost:11435',
+#     )
+
+# (for rohan) and comment this if you want to use ollama embeddings instead of openai embeddings
 # vector embeddings (must match the model used during chunking/indexing)
 def _embedding_model():
     return OpenAIEmbeddings(
@@ -39,11 +42,11 @@ def _embedding_model():
         openai_api_key='sk-local',
     )
 
-# def _embedding_model():
-#     return OllamaEmbeddings(
-#         model='nomic-embed-text',
-#         base_url='http://localhost:11435',
-#     )
+
+# open_ai_client = OpenAI(
+#     base_url="http://127.0.0.1:8080/v1",
+#     api_key="sk-local"
+# )
 
 # def _embedding_model():
 #     return OpenAIEmbeddings(
