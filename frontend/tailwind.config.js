@@ -9,11 +9,24 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },
+      fontSize: {
+        xs: ['var(--type-meta)', { lineHeight: '1.4' }],
+        sm: ['var(--type-support)', { lineHeight: '1.5' }],
+        base: ['var(--type-body)', { lineHeight: 'var(--line-body)' }],
+        lg: ['1.125rem', { lineHeight: '1.4' }],
+        xl: ['1.25rem', { lineHeight: '1.35' }],
+        '2xl': ['1.5rem', { lineHeight: '1.3' }],
+        '3xl': ['var(--type-page-title)', { lineHeight: 'var(--line-heading)' }],
+        '4xl': ['var(--type-display)', { lineHeight: '1.1' }],
+      },
       colors: {
-        primary: '#4F46E5', // Indigo 600
-        secondary: '#10B981', // Emerald 500
-        dark: '#1F2937', // Gray 800
-        light: '#F3F4F6', // Gray 100
+        primary: '#8B5CF6', // Electric violet
+        secondary: '#6366F1', // Indigo
+        dark: '#080812', // Midnight background
+        light: '#F7F7FC', // Complementary light background
+        highlight: '#C4B5FD',
+        surface: '#19182D',
+        border: '#302A49',
       }
     },
   },
