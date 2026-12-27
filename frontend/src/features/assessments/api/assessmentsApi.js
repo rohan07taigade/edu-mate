@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL, authHeaders } from '../../../shared/lib/apiClient';
+import { API_BASE_URL, authHeaders } from '../../../shared/libs/apiClient';
 
 // ─── File upload & chunking ────────────────────────────────────────────────────
 export const uploadFile = async (token, files, signal) => {

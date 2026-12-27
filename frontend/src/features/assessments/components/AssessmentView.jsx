@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
 import { Check, FileText, Key, ChevronDown, ChevronUp, Brain, Download } from 'lucide-react';
 import clsx from 'clsx';
-import { downloadQuestionDocx, downloadAnswerKeyDocx } from '../lib/exportDocx';
+import { downloadQuestionDocx, downloadAnswerKeyDocx } from '../libs/exportDocx';
 
 // ─── Bloom's badge styles (website only — dark glass theme) ──────────────────
 const BLOOMS_BADGE_STYLES = {

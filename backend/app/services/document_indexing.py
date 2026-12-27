@@ -133,17 +133,17 @@ def chunk(doc_path, collection_name: str):
 
 
     # Vector Embeddings
-    embedding_model = OllamaEmbeddings(
-        model='nomic-embed-text',
-        # model='qwen3-embedding:0.6b',
-        base_url='http://localhost:11435'
-    )
-
-    # embedding_model = OpenAIEmbeddings(
-    #     model='Qwen3-Embedding-0.6B-GGUF:Q8_0',
-    #     base_url='http://localhost:8081/v1',
-    #     openai_api_key='sk-local',
+    # embedding_model = OllamaEmbeddings(
+    #     model='nomic-embed-text',
+    #     # model='qwen3-embedding:0.6b',
+    #     base_url='http://localhost:11435'
     # )
+
+    embedding_model = OpenAIEmbeddings(
+        model='Qwen3-Embedding-0.6B-GGUF:Q8_0',
+        base_url='http://localhost:8081/v1',
+        openai_api_key='sk-local',
+    )
 
     # embedding_model = OpenAIEmbeddings(
     #     model='gemini-embedding-2',

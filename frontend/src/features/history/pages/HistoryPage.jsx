@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CalendarDays, ClipboardList, Download, Eye, FileText, History, Loader2, RotateCcw, X } from 'lucide-react';
 import { fetchAssessmentHistory, fetchAssessmentDetail } from '../api/historyApi';
 import AssessmentView from '../../assessments/components/AssessmentView';
-import { downloadQuestionDocx } from '../../assessments/lib/exportDocx';
+import { downloadQuestionDocx } from '../../assessments/libs/exportDocx';
 
 function readableDate(value) {
   if (!value) return 'Date unavailable';
